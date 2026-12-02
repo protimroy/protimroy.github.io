@@ -1,0 +1,50 @@
+name: Production audit
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Build and Publish"]
+    types: [completed]
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+      - name: Wait for deployed mobile assets and verify public discovery
+        run: |
+          for attempt in $(seq 1 12); do
+            if python3 scripts/audit-live-discovery.py && python3 - <<'PY'
+          import re, urllib.request, urllib.parse
+          base = "https://www.protimroy.com"
+          for path in ("/", "/pro-log/", "/engineering-log/"):
+              with urllib.request.urlopen(base+path, timeout=20) as r:
+                  html = r.read().decode()
+              assert html.count("data-cf-beacon")==1, path
+              asset = re.search(r'href="([^"]*scientific-publishing[^"]*\.css)"', html)
+              assert asset, path
+              with urllib.request.urlopen(urllib.parse.urljoin(base+path,asset.group(1)),timeout=20) as r:
+                  assert "Mobile-first reflow" in r.read().decode(), path
+          PY
+            then exit 0; fi
+            sleep 15
+          done
+          exit 1
+      - name: Install production browser tools
+        run: |
+          python3 -m pip install --user playwright==1.65.3
+          python3 -m playwright install --with-deps chromium webkit
+      - name: Live browser reflow, theme, beacon markup and search
+        run: python3 scripts/audit-live-browser.py
+      - name: Archive production audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-audit
+          path: runs/production-audit/
+          if-no-files-found: ignore
