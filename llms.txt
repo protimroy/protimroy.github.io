@@ -3,7 +3,7 @@
 > Personal website, research portfolio and engineering publications.
 
 ## Public pages
-- [Protim Roy](https://www.protimroy.com/index.md): Personal website, research portfolio and engineering publications. (canonical: https://www.protimroy.com/)
+- [Protim Roy](https://www.protimroy.com/index.md): Welcome to the home page of Protim Roy. I am a computer scientist / software developer with a MSc. My projects and content are documented in my blogs. (canonical: https://www.protimroy.com/)
 - [Farout LLMs | Protim Roy](https://www.protimroy.com/farout-llms/index.md): A mechanism-first field guide to unconventional language models, by Protim Roy. Compare recurrence, state spaces, diffusion, memory, and more. (canonical: https://www.protimroy.com/farout-llms/)
 
 ## Related sites

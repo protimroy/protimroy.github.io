@@ -64,7 +64,7 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
   body > .section #content > .content { font-size:1rem !important; line-height:1.6; overflow-wrap:anywhere; }
   body > .section #content > .content > table:not(.goku-data-table) { width:100%; table-layout:fixed; }
   body > .section #content > .content > table :is(th,td) { overflow-wrap:anywhere; }
-  .article-shell { padding:1rem .9rem 2.5rem !important; }
+  body:not(.site-design) .article-shell { padding:1rem .9rem 2.5rem; }
   .article-shell .article-header { margin-bottom:1.25rem; }
   .article-shell .article-title { font-size:clamp(1.65rem,6.5vw,2.25rem); line-height:1.17; overflow-wrap:anywhere; }
   .article-shell .article-dek { font-size:1rem; line-height:1.5; }
