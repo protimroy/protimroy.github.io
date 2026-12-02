@@ -8,7 +8,7 @@
     "https://github.com/protimroy"
   ],
   "article_type": "WebPage",
-  "analytics": "cloudflare-auto",
+  "analytics": "cloudflare-manual",
   "allow_crawlers": true,
   "full_text": true,
   "related_sites": [
@@ -26,5 +26,6 @@
       "path": "/farout-llms/",
       "catalog": "farout-llms/architectures.json"
     }
-  ]
+  ],
+  "analytics_site_token": "0113ffd92a434fc4a0b409ad6364b8b9"
 }

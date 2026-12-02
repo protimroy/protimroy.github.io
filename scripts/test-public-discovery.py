@@ -62,8 +62,18 @@ class DiscoveryTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             root=Path(t); cfg=self.fixture(root); cfg["analytics"]="cloudflare-manual"
             with self.assertRaises(ValueError): d.run(root,cfg)
-            d.run(root,cfg,"a"*32); d.run(root,cfg,"a"*32)
-            self.assertEqual((root/"index.html").read_text().count("static.cloudflareinsights.com/beacon.min.js"),1)
+            cfg["analytics_site_token"]="a"*32
+            search=root/"search"; search.mkdir()
+            (search/"index.html").write_text('<html><head><meta name="robots" content="noindex"></head><body>Search</body></html>')
+            d.run(root,cfg); d.run(root,cfg)
+            for p in (root/"index.html",search/"index.html"):
+                source=p.read_text()
+                self.assertEqual(source.count("static.cloudflareinsights.com/beacon.min.js"),1)
+                self.assertIn("type='module'",source)
+                self.assertLess(source.index("static.cloudflareinsights.com"),source.index("</body>"))
+            cfg["analytics"]="off"
+            d.run(root,cfg)
+            self.assertNotIn("static.cloudflareinsights.com",(search/"index.html").read_text())
     def test_reject_external_or_traversal(self):
         for url in ("https://other.org/x","/pro-log/%2e%2e/secret","/outside"):
             with self.assertRaises(ValueError): d.public_url(url,"https://example.org","/pro-log")
