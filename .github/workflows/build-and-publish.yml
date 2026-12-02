@@ -18,11 +18,6 @@ jobs:
       - uses: mlugg/setup-zig@v2
         with:
           version: 0.15.0-dev.885+e83776595
-      - name: Resolve tested immutable Goku release (PR only)
-        if: github.event_name == 'pull_request'
-        run: |
-          zig fetch --save=goku https://github.com/protimroy/goku/archive/4d135751e585fc81a24f97d46b8e4608e68c9205.tar.gz
-          cat build.zig.zon
       - name: Scientific publishing smoke test
         if: github.event_name == 'pull_request'
         run: python3 scripts/check-publishing.py --expect-markdown-tables
