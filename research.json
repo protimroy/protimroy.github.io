@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "site": "Protim Roy",
+  "url": "https://www.protimroy.com/",
+  "author": {
+    "@type": "Person",
+    "@id": "https://www.protimroy.com/#person",
+    "name": "Protim Roy",
+    "url": "https://www.protimroy.com/",
+    "sameAs": [
+      "https://github.com/protimroy"
+    ]
+  },
+  "pages": [
+    {
+      "title": "Protim Roy",
+      "url": "https://www.protimroy.com/",
+      "markdown": "https://www.protimroy.com/index.md",
+      "description": "Personal website, research portfolio and engineering publications.",
+      "published": null,
+      "updated": null,
+      "type": "ProfilePage"
+    }
+  ]
+}

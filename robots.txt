@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://www.protimroy.com/sitemap.xml
+Sitemap: https://www.protimroy.com/pro-log/sitemap.xml
+Sitemap: https://www.protimroy.com/engineering-log/sitemap.xml

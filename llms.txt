@@ -1,0 +1,10 @@
+# Protim Roy
+
+> Personal website, research portfolio and engineering publications.
+
+## Public pages
+- [Protim Roy](https://www.protimroy.com/index.md): Personal website, research portfolio and engineering publications. (canonical: https://www.protimroy.com/)
+
+## Related sites
+- [Pro-Log](https://www.protimroy.com/pro-log/llms.txt)
+- [Engineering Log](https://www.protimroy.com/engineering-log/llms.txt)
