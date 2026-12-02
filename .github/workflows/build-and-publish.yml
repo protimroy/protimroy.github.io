@@ -21,8 +21,14 @@ jobs:
       - name: Scientific publishing smoke test
         if: github.event_name == 'pull_request'
         run: python3 scripts/check-publishing.py
+      - name: Test public discovery
+        run: python3 scripts/test-public-discovery.py
       - name: Build
         run: zig build site
+      - name: Generate public discovery files
+        run: python3 scripts/public-discovery.py
+        env:
+          CF_WEB_ANALYTICS_TOKEN: ${{ vars.CF_WEB_ANALYTICS_TOKEN }}
       - name: Publish
         if: github.event_name != 'pull_request'
         uses: peaceiris/actions-gh-pages@v4
