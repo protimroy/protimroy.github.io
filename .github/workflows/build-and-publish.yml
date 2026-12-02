@@ -34,7 +34,7 @@ jobs:
       - name: Install mobile browser test tools
         if: github.event_name == 'pull_request'
         run: |
-          python3 -m pip install --user playwright==1.51.1
+          python3 -m pip install --user playwright==1.65.3
           python3 -m playwright install --with-deps chromium
       - name: Mobile and desktop browser reflow
         if: github.event_name == 'pull_request'
