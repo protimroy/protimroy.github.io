@@ -3,11 +3,15 @@
 Canonical URL: https://www.protimroy.com/
 Author/site attribution: Protim Roy
 
-Welcome to the home page of Protim Roy. I am a computer scientist / software developer with a MSc. My projects and content are documented in my blogs.
+Personal website, research portfolio and engineering publications.
 
 Rendered public text (figures and interactive behavior may be omitted):
 
-| Publications  
+#   Protim Roy 
+
+Welcome to the home page of Protim Roy. I am a computer scientist / software developer with a MSc. My projects and content are documented in my blogs.
+
+  | Publications  
 
   |  Mini-Batch Alopex-bia For Training Neural Networks (https://atrium.lib.uoguelph.ca/items/7aba3ef1-a606-4717-84ef-67b39d1229fc) 
 
