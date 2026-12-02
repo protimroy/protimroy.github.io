@@ -131,9 +131,10 @@ def run(out, cfg, token=""):
     excluded = set()
     seen = set()
     mode = cfg.get("analytics", "cloudflare-auto")
+    token = token or cfg.get("analytics_site_token", "")
     if mode not in ("off", "cloudflare-auto", "cloudflare-manual"): raise ValueError("unknown analytics mode")
     if mode == "cloudflare-manual" and not re.fullmatch(r"[0-9a-fA-F]{32}", token):
-        raise ValueError("manual Cloudflare mode requires a valid public site token in CF_WEB_ANALYTICS_TOKEN")
+        raise ValueError("manual Cloudflare mode requires a valid public site token in CF_WEB_ANALYTICS_TOKEN or publishing.json")
     for node in list(sitemap):
         loc = node.find("{"+NS+"}loc")
         if loc is None or not loc.text: raise ValueError("sitemap entry without location")
@@ -184,8 +185,6 @@ def run(out, cfg, token=""):
         if not page.meta.get("og:description") and description: tags.append('<meta property="og:description" content="'+esc(description)+'">')
         if not page.meta.get("og:type"): tags.append('<meta property="og:type" content="'+("website" if kind in ("ProfilePage","CollectionPage") else "article")+'">')
         tags.append('<script type="application/ld+json">'+json_script({"@context":"https://schema.org","@graph":[author,site,graph]})+'</script>')
-        if mode == "cloudflare-manual" and "static.cloudflareinsights.com/beacon.min.js" not in re.sub(r"<!-- goku-discovery:start -->[\s\S]*?<!-- goku-discovery:end -->","",source):
-            tags.append('<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="'+esc(json.dumps({"token":token},separators=(",",":")))+'"></script>')
         write(path, upsert_head(source,tags))
         body = page.text()
         # Curated public JSON catalogs are included only when explicitly configured.
@@ -247,6 +246,28 @@ def run(out, cfg, token=""):
         # Only the origin-root robots file is authoritative for all subpaths.
         urls=[base+"sitemap.xml"]+[x["url"]+"sitemap.xml" for x in cfg.get("related_sites",[])]
         write(out/"robots.txt","User-agent: *\nAllow: /\n\n"+"\n".join("Sitemap: "+u for u in urls)+"\n")
+    # Analytics is independent of discovery eligibility: include search and other
+    # public static index pages even when intentionally noindex.
+    marker = r"<!-- goku-analytics:start -->[\s\S]*?<!-- goku-analytics:end -->\s*"
+    beacon_url = "https://static.cloudflareinsights.com/beacon.min.js"
+    count = 0
+    for path in sorted(out.rglob("index.html")):
+        source = path.read_text(encoding="utf-8")
+        clean = re.sub(marker, "", source)
+        if mode == "cloudflare-manual":
+            if beacon_url not in clean:
+                snippet = ("<!-- goku-analytics:start -->\n"
+                           "<!-- Cloudflare Web Analytics --><script type='module' src='" + beacon_url +
+                           "' data-cf-beacon='" + json.dumps({"token": token}, separators=(",", ":")) +
+                           "'></script><!-- End Cloudflare Web Analytics -->\n"
+                           "<!-- goku-analytics:end -->\n")
+                clean, n = re.subn(r"</body\s*>", lambda m: snippet + m.group(0), clean, count=1, flags=re.I)
+                if n != 1: raise ValueError("missing closing body in " + str(path))
+            if clean.count(beacon_url) != 1:
+                raise ValueError("duplicate Cloudflare beacon in " + str(path))
+            count += 1
+        if source != clean: write(path, clean)
+    print("Analytics:", mode, count, "HTML pages")
     print("Public discovery:",len(rows),"pages;",len(excluded),"excluded; analytics:",mode)
 
 def main():
