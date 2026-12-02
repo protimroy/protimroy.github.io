@@ -38,7 +38,8 @@ def check(path, out, prefix, markdown_tables):
             assert u.startswith(prefix + "/assets/"), f"{path}: wrong asset prefix: {u}"
             assert (out / u[len(prefix):].lstrip("/")).is_file(), f"{path}: missing asset: {u}"
     assert any("publishing-smoke-control" in a.get("class", "") for _, a in d.tags), f"{path}: interactive component"
-    assert "publishing-smoke-script" in s, f"{path}: client script"
+    scripts = [urlsplit(u).path for u in d.values("script", "src") if urlsplit(u).path.endswith("/component.js")]
+    assert scripts and any("publishing-smoke-script" in (out / u[len(prefix):].lstrip("/")).read_text() for u in scripts), f"{path}: client script bundle"
     assert "{{asset " not in s and "{{& page_assets" not in s, f"{path}: unresolved template"
     print("PASS", path.relative_to(out))
 
