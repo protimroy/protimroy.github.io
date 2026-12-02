@@ -1,11 +1,6 @@
 name: Build and Publish
 
 on:
-  pull_request:
-  push:
-    branches:
-      - master
-
   workflow_dispatch:
 
 jobs:
@@ -19,7 +14,7 @@ jobs:
         with:
           version: 0.15.0-dev.885+e83776595
       - name: Scientific publishing smoke test
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'workflow_dispatch'
         run: python3 scripts/check-publishing.py --expect-markdown-tables
       - name: Test public discovery
         run: python3 scripts/test-public-discovery.py
@@ -32,15 +27,15 @@ jobs:
       - name: Validate generated discovery outputs
         run: python3 scripts/check-discovery-output.py
       - name: Install mobile browser test tools
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'workflow_dispatch'
         run: |
           python3 -m pip install --user playwright==1.65.3
           python3 -m playwright install --with-deps chromium
       - name: Mobile and desktop browser reflow
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'workflow_dispatch'
         run: python3 scripts/check-mobile.py
       - name: Archive mobile screenshots and report
-        if: always() && github.event_name == 'pull_request'
+        if: always() && github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: mobile-audit

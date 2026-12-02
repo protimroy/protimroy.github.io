@@ -88,3 +88,132 @@ body.site-reference {
   .site-reference #content .article-toc > summary { min-height:44px; padding:.65rem 0; }
   .site-reference #content .article-content .content :is(pre,.interactive-figure-frame) { padding:.65rem; }
 }
+
+/* Editorial refinement v1.1. Keep Bulma's light/dark colors and page geometry.
+   Scientific components use a shared spacing scale and clear evidence hierarchy. */
+body.site-reference {
+  --reading-font:var(--bulma-family-primary,system-ui,sans-serif);
+  --reading-size:.9375rem;
+  --reading-leading:1.65;
+  --space-1:.375rem; --space-2:.75rem; --space-3:1.125rem;
+  --space-4:1.5rem; --space-5:2rem;
+}
+.site-reference #content > .title {
+  font-family:var(--reading-font); letter-spacing:-.025em; line-height:1.2;
+  margin-bottom:var(--space-3);
+}
+.site-reference #content > .subtitle {
+  font-family:var(--reading-font); font-size:1rem; line-height:1.5;
+  margin-bottom:var(--space-4);
+}
+.site-reference #content > .content,
+.site-reference #content > .article-content > .content {
+  font-family:var(--reading-font); font-size:var(--reading-size);
+  line-height:var(--reading-leading); min-width:0; overflow-wrap:anywhere;
+}
+.site-reference #content .content :is(h1,h2,h3,h4,h5,h6) {
+  letter-spacing:-.012em; line-height:1.3; font-weight:650;
+}
+.site-reference #content .content h2 { font-size:1.4rem; }
+.site-reference #content .content h3 { font-size:1.2rem; }
+.site-reference #content .content :is(h4,h5,h6),
+.site-reference #content .article-content .content > h6 {
+  font-family:var(--reading-font); font-size:1.0625rem; line-height:1.4; font-weight:650;
+}
+.site-reference #content .content :is(h2,h3,h4,h5,h6):not(:first-child) {
+  margin-top:var(--space-5); margin-bottom:var(--space-2);
+}
+.site-reference #content .article-content .content > h6:not(:first-child) {
+  margin-top:var(--space-5); margin-bottom:var(--space-2);
+}
+.site-reference #content .content > :is(p,ul,ol) { margin-bottom:.9em; }
+.site-reference #content .content :is(pre,code) { font-family:var(--bulma-family-code,monospace); }
+.site-reference #content .content pre { line-height:1.55; font-size:.875em; }
+.site-reference #content :is(.engineering-index,.prolog-index) .postcontainer > td {
+  padding-top:var(--space-2); padding-bottom:var(--space-2);
+}
+.site-reference #content :is(.engineering-index,.prolog-index) .post_date {
+  font-size:.875em; margin-top:.2rem; font-variant-numeric:tabular-nums;
+}
+.site-reference #content .article-toc {
+  margin-bottom:var(--space-4); padding:.25rem 0 var(--space-2);
+}
+.site-reference #content .article-toc > summary { font-size:.9375rem; }
+.site-reference #content .article-content .content .research-thread-nav {
+  padding:.5rem 0 .5rem var(--space-2); margin-bottom:var(--space-4); font-size:.9em;
+}
+.site-reference .site-footer { margin-top:var(--space-5); padding-top:var(--space-3); border-top:1px solid var(--article-line); font-size:.85em; }
+
+/* Figure-first exposition: understated separators, explanatory captions, controls
+   grouped near their output, with no independent figure palette. */
+.site-reference #content .content :is(.scientific-figure,.article-figure,.margin-figure,.interactive-figure) {
+  margin:var(--space-5) 0;
+}
+.site-reference #content .content .interactive-figure-frame {
+  border:0; border-block:1px solid var(--article-line); background:transparent;
+  padding:var(--space-3) 0;
+}
+.site-reference #content .content :is(figcaption,.science-note,.scale-caveat,.evidence-table-note) {
+  font-size:.875em; line-height:1.55; margin-top:var(--space-2);
+}
+.site-reference #content .content .figure-label {
+  display:block; font-size:.8em; font-weight:650; letter-spacing:.035em; margin-bottom:.25rem;
+}
+.site-reference #content .content .figure-explanation { display:block; margin-top:.25rem; }
+.site-reference #content .content .figure-source {
+  display:block; font-size:.9em; margin-top:.35rem; overflow-wrap:anywhere;
+}
+.site-reference #content .content :is(.rp-controls,.data-toolbar,.bibliography-toolbar,.family-evidence-control,.figure-controls) {
+  display:flex; flex-wrap:wrap; align-items:end; gap:var(--space-2); margin-bottom:var(--space-3);
+}
+.site-reference #content .content :is(.rp-controls,.data-toolbar,.bibliography-toolbar,.family-evidence-control,.figure-controls)[hidden] { display:none; }
+.site-reference #content .content .interactive-data:not(.is-ready) .data-toolbar,
+.site-reference #content .content .bibliography-browser:not(.is-ready) .bibliography-toolbar { display:none; }
+.site-reference #content .content :is(.rp-controls,.data-toolbar,.bibliography-toolbar,.family-evidence-control,.figure-controls) :is(input,select,button) {
+  font:inherit; min-height:2.5rem; max-width:100%; border-color:var(--article-line);
+}
+.site-reference #content .content :is(.rp-metrics,.scientific-metrics) {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(7rem,1fr)); gap:0 var(--space-3);
+}
+.site-reference #content .content :is(.rp-metric,.scientific-metric) {
+  padding:var(--space-2) 0; border:0; border-top:1px solid var(--article-line); background:transparent;
+}
+.site-reference #content .content :is(.rp-metric-label,.scientific-metric-label) {
+  display:block; color:var(--article-muted); font-size:.85em; letter-spacing:normal; text-transform:none; font-weight:600;
+}
+.site-reference #content .content :is(.rp-metric-value,.scientific-metric-value) {
+  display:block; font-size:1.25em; font-weight:650; font-variant-numeric:tabular-nums;
+}
+.site-reference #content .content .family-cohort {
+  margin-block:var(--space-4); padding-top:var(--space-2); border-top:1px solid var(--article-line);
+}
+.site-reference #content .content .family-cohort h3 { margin:0 0 .3rem; font-size:1rem; }
+.site-reference #content .content .family-cohort table { font-size:.9em; }
+.site-reference #content .content :is(.goku-data-table,.fsp-data-table,.scientific-data-table) {
+  font-size:.9em; line-height:1.5;
+}
+.site-reference #content .content :is(.goku-data-table,.fsp-data-table,.scientific-data-table) :is(th,td) {
+  padding:.6rem .75rem; vertical-align:top; font-variant-numeric:tabular-nums;
+}
+.site-reference #content .content :is(.goku-data-table,.fsp-data-table,.scientific-data-table) th { font-weight:650; }
+.site-reference #content .content .katex-display { margin:var(--space-4) 0; }
+.site-reference #content .content :is(.admonition,.in-brief,.claim,.paper-margin-note,.research-note) {
+  margin:var(--space-4) 0; padding:var(--space-3); border-radius:0;
+}
+.site-reference #content .content .research-note { border-left:2px solid var(--article-line); background:var(--article-panel); }
+.site-reference #content .content :is(.admonition-title,.research-note-title) { display:block; font-weight:650; margin-bottom:.35rem; }
+.site-reference #content .content :is(.admonition,.in-brief,.claim,.research-note) > :last-child { margin-bottom:0; }
+.site-reference #content .content .details-block { border:0; border-block:1px solid var(--article-line); margin:var(--space-4) 0; }
+.site-reference #content .content .details-block > summary {
+  padding:var(--space-2) 0; background:transparent;
+}
+.site-reference #content .content .details-block > :not(summary) { padding:var(--space-2) 0 var(--space-3); }
+.site-reference #content .content :is(.references-list,.bibliography) { font-size:.9em; line-height:1.55; }
+.site-reference #content :focus-visible { outline:2px solid var(--article-link); outline-offset:3px; }
+@media(max-width:600px) {
+  body.site-reference { --reading-size:1rem; --reading-leading:1.6; --space-5:1.75rem; }
+  body.site-reference > .section #content > .content,
+  body.site-reference > .section #content .article-content > .content { font-size:var(--reading-size) !important; line-height:var(--reading-leading); }
+  .site-reference #content .content :is(.rp-metrics,.scientific-metrics) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .site-reference #content .content :is(.rp-controls,.data-toolbar,.bibliography-toolbar,.family-evidence-control,.figure-controls) :is(input,select,button) { min-height:44px; }
+}
