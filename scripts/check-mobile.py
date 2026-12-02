@@ -39,6 +39,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 for scheme in ("light","dark"):
                     context=browser.new_context(viewport={"width":width,"height":height},device_scale_factor=1,color_scheme=scheme,has_touch=width<800,is_mobile=width<600)
                     page=context.new_page()
+                    reference_design=None
                     for route in routes:
                         errors=[]
                         listener=lambda e: errors.append(str(e))
@@ -59,6 +60,17 @@ with tempfile.TemporaryDirectory() as tmp:
                           }).slice(0,12).map(e=>({tag:e.tagName,cls:String(e.className).slice(0,100),right:Math.round(e.getBoundingClientRect().right)}));
                           return {viewport:w,scrollWidth:root.scrollWidth,bodyWidth:document.body.scrollWidth,offenders,meta:!!document.querySelector('meta[name=viewport]')};
                         }""")
+                        design=page.evaluate("""() => {
+                          const shell=document.querySelector('.site-shell'), nav=document.querySelector('.site-nav'), title=document.querySelector('.site-title'), header=document.querySelector('.site-header'), content=document.querySelector('#content');
+                          if(!shell||!nav||!title||!header||!content||!document.body.classList.contains('site-design'))return null;
+                          const b=getComputedStyle(document.body), t=getComputedStyle(title), n=getComputedStyle(nav), c=getComputedStyle(content), r=shell.getBoundingClientRect();
+                          return {font:t.fontFamily,titleSize:t.fontSize,titleWeight:t.fontWeight,titleColor:t.color,bodyColor:b.color,background:b.backgroundColor,contentFont:c.fontFamily,contentSize:c.fontSize,contentColor:c.color,navColor:n.color,nav:nav.textContent.replace(/\s+/g,' ').trim(),shellWidth:Math.round(r.width),shellLeft:Math.round(r.left),headerLeft:Math.round(header.getBoundingClientRect().left),contentLeft:Math.round(content.getBoundingClientRect().left)};
+                        }""")
+                        design_required=bool(prefix) or route=="/"
+                        design_ok=not design_required or design is not None
+                        if design is not None:
+                            if reference_design is None: reference_design=design
+                            design_ok=design_ok and design==reference_design
                         toc=page.locator("details.article-toc:visible").first
                         toc_ok=True
                         if toc.count():
@@ -69,10 +81,10 @@ with tempfile.TemporaryDirectory() as tmp:
                                 toc.locator(":scope > summary").click()
                         # Search depends on other separately deployed subsite indexes; do not treat
                         # absent sibling builds as a rendering failure in isolated CI.
-                        good=metrics["meta"] and metrics["scrollWidth"]<=metrics["viewport"]+2 and metrics["viewport"]<=width+2 and toc_ok
-                        record={"route":route,"width":width,"scheme":scheme,"pass":bool(good),"toc_ok":bool(toc_ok),"page_errors":errors,**metrics}
+                        good=metrics["meta"] and metrics["scrollWidth"]<=metrics["viewport"]+2 and metrics["viewport"]<=width+2 and toc_ok and design_ok
+                        record={"route":route,"width":width,"scheme":scheme,"pass":bool(good),"toc_ok":bool(toc_ok),"design_ok":bool(design_ok),"design":design,"page_errors":errors,**metrics}
                         rows.append(record)
-                        if not good or route in (routes[0],routes[-1]):
+                        if not good or width in (390,1440) or route in (routes[0],routes[-1]):
                             name=(route.strip("/").replace("/","-") or "home")+f"-{width}-{scheme}.png"
                             page.screenshot(path=str(REPORT/name),full_page=False)
                         page.remove_listener("pageerror",listener)
