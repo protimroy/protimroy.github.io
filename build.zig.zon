@@ -4,8 +4,8 @@
     .fingerprint = 0x387de0069f2463ad,
     .dependencies = .{
         .goku = .{
-            .url = "https://github.com/protimroy/goku/archive/refs/heads/v0.1.0-dev.tar.gz",
-            .hash = "goku-0.0.9-o8SjWC84BgBf7EAajhwXi0jUcoD5qHF8RHCFxsFSkRKb",
+            .url = "https://github.com/protimroy/goku/archive/4d135751e585fc81a24f97d46b8e4608e68c9205.tar.gz",
+            .hash = "goku-0.0.9-o8SjWKxFBgBw2gzoYl0EGAMS6DRMuGr5thVNIe1gC-2K",
         },
     },
     .paths = .{
