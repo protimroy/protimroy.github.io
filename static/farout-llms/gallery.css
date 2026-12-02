@@ -107,3 +107,24 @@ details p { margin-top: .6rem !important; }
   .comparison .steps li + li::before { width: 1px; height: .55rem; right: 50%; top: auto; bottom: 100%; }
   .lattice i:not(:nth-of-type(3n))::after { width: clamp(3rem, 19vw, 6rem); }
 }
+
+@media(max-width:39rem){
+  .wrap{width:calc(100% - 1.5rem);min-width:0}
+  .topbar,.toplinks,.intro-links{gap:.25rem .75rem}
+  .topbar a,.intro-links a,.card-actions a,summary{min-height:44px;display:inline-flex;align-items:center}
+  h1{font-size:clamp(2rem,9vw,3rem);overflow-wrap:anywhere}
+  h2,h3,.card,.fact dd,.feature{overflow-wrap:anywhere;min-width:0}
+  .intro{padding-block:1.5rem;gap:1.2rem}
+  .filters,.compare-controls{grid-template-columns:minmax(0,1fr)}
+  .filters label:first-child{grid-column:auto}
+  input,select,button{min-height:44px;font-size:16px}
+  .comparison{max-width:100%;overflow-x:auto}
+  .comparison table{min-width:36rem}
+  .facts{grid-template-columns:minmax(0,1fr)}
+  .lattice-x{font-size:clamp(.65rem,3vw,.84rem);white-space:normal;text-align:center}
+  .steps{flex-wrap:wrap}
+  .steps li{flex-basis:40%}
+  .steps li+li::before{display:none}
+  .comparison .steps li{flex-basis:auto}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
