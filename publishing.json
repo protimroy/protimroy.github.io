@@ -1,0 +1,24 @@
+{
+  "origin": "https://www.protimroy.com",
+  "prefix": "",
+  "name": "Protim Roy",
+  "description": "Personal website, research portfolio and engineering publications.",
+  "author": "Protim Roy",
+  "author_same_as": [
+    "https://github.com/protimroy"
+  ],
+  "article_type": "WebPage",
+  "analytics": "cloudflare-auto",
+  "allow_crawlers": true,
+  "full_text": true,
+  "related_sites": [
+    {
+      "name": "Pro-Log",
+      "url": "https://www.protimroy.com/pro-log/"
+    },
+    {
+      "name": "Engineering Log",
+      "url": "https://www.protimroy.com/engineering-log/"
+    }
+  ]
+}

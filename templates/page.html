@@ -4,8 +4,10 @@
     <title>{{title}}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     {{& theme.head}}
+    {{& page_assets.head}}
     {{& component.head}}
     <style>.navbar-menu { box-shadow: none; }</style>
+    <link rel="stylesheet" href="{{asset scientific-publishing.css}}">
   </head>
   <body>
     <section class="section">
@@ -35,6 +37,7 @@
       </div>
     </section>
     {{& theme.body}}
+    {{& page_assets.body}}
     {{& component.body}}
   </body>
 </html>
