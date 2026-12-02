@@ -13,3 +13,7 @@ This repository is a Goku site. Preserve the current minimal typography, spacing
 ## Site purpose
 
 The personal website focuses on concise professional and research navigation, project galleries and accessible demonstrations. Do not add research-article chrome to the homepage.
+
+## Agent discovery and analytics
+
+After every Zig build run `python3 scripts/public-discovery.py` before publishing to gh-pages. The integration is configured by `publishing.json`; its regression suite is `python3 scripts/test-public-discovery.py`. Publish only intentionally public content. Keep valid canonical metadata, robots policy at the origin root, sitemap/feed URLs, llms.txt, research.json, and per-page Markdown text extracts synchronized with the rendered site. Respect noindex/nosnippet exclusions. Cloudflare auto-injection is the default, manual beacon requires a public site token and must not duplicate auto-injection. See [Goku public discovery integration](https://github.com/protimroy/goku/blob/feature/scientific-publishing-foundation/docs/public-discovery.md). Verify live crawl/analytics separately; do not claim model-training inclusion.
