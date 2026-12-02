@@ -61,10 +61,10 @@ with tempfile.TemporaryDirectory() as tmp:
                           return {viewport:w,scrollWidth:root.scrollWidth,bodyWidth:document.body.scrollWidth,offenders,meta:!!document.querySelector('meta[name=viewport]')};
                         }""")
                         design=page.evaluate("""() => {
-                          const shell=document.querySelector('.site-shell'), nav=document.querySelector('.site-nav'), title=document.querySelector('.site-title'), header=document.querySelector('.site-header'), content=document.querySelector('#content');
-                          if(!shell||!nav||!title||!header||!content||!document.body.classList.contains('site-design'))return null;
-                          const b=getComputedStyle(document.body), t=getComputedStyle(title), n=getComputedStyle(nav), c=getComputedStyle(content), r=shell.getBoundingClientRect();
-                          return {font:t.fontFamily,titleSize:t.fontSize,titleWeight:t.fontWeight,titleColor:t.color,bodyColor:b.color,background:b.backgroundColor,contentFont:c.fontFamily,contentSize:c.fontSize,contentColor:c.color,navColor:n.color,nav:nav.textContent.replace(/\s+/g,' ').trim(),shellWidth:Math.round(r.width),shellLeft:Math.round(r.left),headerLeft:Math.round(header.getBoundingClientRect().left),contentLeft:Math.round(content.getBoundingClientRect().left)};
+                          const shell=document.querySelector('body > .section'), nav=document.querySelector('.navbar'), title=document.querySelector('#content > .title'), subtitle=document.querySelector('#content > .subtitle'), container=document.querySelector('#content'), content=document.querySelector('#content > .content,#content > .article-content > .content');
+                          if(!shell||!nav||!title||!subtitle||!container||!content||!document.body.classList.contains('site-reference'))return null;
+                          const b=getComputedStyle(document.body), t=getComputedStyle(title), st=getComputedStyle(subtitle), n=getComputedStyle(nav), c=getComputedStyle(content), r=container.getBoundingClientRect();
+                          return {font:t.fontFamily,titleSize:t.fontSize,titleWeight:t.fontWeight,titleColor:t.color,subtitleSize:st.fontSize,subtitleColor:st.color,bodyColor:b.color,background:b.backgroundColor,contentFont:c.fontFamily,contentSize:c.fontSize,contentColor:c.color,contentLineHeight:c.lineHeight,navColor:n.color,nav:nav.textContent.replace(/\\s+/g,' ').trim(),shellWidth:Math.round(r.width),shellLeft:Math.round(r.left),titleLeft:Math.round(title.getBoundingClientRect().left),contentLeft:Math.round(content.getBoundingClientRect().left),contentWidth:Math.round(content.getBoundingClientRect().width),apple:!!title.querySelector('svg')};
                         }""")
                         design_required=bool(prefix) or route=="/"
                         design_ok=not design_required or design is not None

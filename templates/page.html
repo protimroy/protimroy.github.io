@@ -1,32 +1,44 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
     <title>{{title}}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    {{& seo.head}}
     {{& theme.head}}
     {{& page_assets.head}}
     {{& component.head}}
+    <style>.navbar-menu { box-shadow: none; }</style>
     <link rel="stylesheet" href="{{asset scientific-publishing.css}}">
     <link rel="stylesheet" href="{{asset site-design.css}}">
   </head>
-  <body class="site-design">
-    <div class="site-shell">
-      <nav class="site-nav" aria-label="Main navigation">
-        <a class="site-brand" href="https://www.protimroy.com/">{{& lucide.apple}}<span>Protim Roy</span></a>
-        <a href="https://www.protimroy.com/pro-log/">Pro-Log</a>
-        <a href="https://www.protimroy.com/pro-log/archive/">Archive</a>
-        <a href="https://www.protimroy.com/search/">Search</a>
-      </nav>
-      <header class="site-header">
-        <h1 class="title site-title">{{title}}</h1>
-        <p class="subtitle site-description">{{description}}</p>
-      </header>
-      <main class="content site-content" id="content">
-        {{& content}}
-      </main>
-    </div>
+  <body class="site-reference">
+    <section class="section">
+      <div class="container">
+        <nav class="navbar mb-4" role="navigation">
+          <div class="navbar-menu is-active">
+            <div class="navbar-start">
+              <a href="https://www.protimroy.com/" class="navbar-item">Back home</a>
+              <a href="https://www.protimroy.com/search/" class="navbar-item">Search</a>
+            </div>
+            <div class="navbar-end">
+
+            </div>
+          </div>
+        </nav>
+      </div>
+      <div class="container" id="content">
+        <h1 class="title">
+          <span class="icon-text">{{& lucide.apple}}
+            <span>{{title}}</span></span>
+        </h1>
+        <!-- Page metadata is exposed through discovery and SEO, not a visible debug table. -->
+        
+        <p class="subtitle" style="font-size:95%;" >{{ description }}</p>
+        <section class="content" style="font-size:75%;" >
+          {{& content}}
+        </section>
+      </div>
+    </section>
     {{& theme.body}}
     {{& page_assets.body}}
     {{& component.body}}
