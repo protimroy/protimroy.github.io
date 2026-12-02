@@ -20,7 +20,7 @@ jobs:
           version: 0.15.0-dev.885+e83776595
       - name: Scientific publishing smoke test
         if: github.event_name == 'pull_request'
-        run: python3 scripts/check-publishing.py
+        run: python3 scripts/check-publishing.py --expect-markdown-tables
       - name: Test public discovery
         run: python3 scripts/test-public-discovery.py
       - name: Build
@@ -29,6 +29,8 @@ jobs:
         run: python3 scripts/public-discovery.py
         env:
           CF_WEB_ANALYTICS_TOKEN: ${{ vars.CF_WEB_ANALYTICS_TOKEN }}
+      - name: Validate generated discovery outputs
+        run: python3 scripts/check-discovery-output.py
       - name: Publish
         if: github.event_name != 'pull_request'
         uses: peaceiris/actions-gh-pages@v4

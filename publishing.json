@@ -20,5 +20,11 @@
       "name": "Engineering Log",
       "url": "https://www.protimroy.com/engineering-log/"
     }
+  ],
+  "extra_public_pages": [
+    {
+      "path": "/farout-llms/",
+      "catalog": "farout-llms/architectures.json"
+    }
   ]
 }

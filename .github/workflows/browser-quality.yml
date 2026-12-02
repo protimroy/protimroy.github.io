@@ -1,0 +1,35 @@
+name: Browser and performance quality
+on:
+  workflow_dispatch:
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.15.0-dev.885+e83776595
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build public site
+        run: |
+          zig build site
+          python3 scripts/public-discovery.py
+          python3 scripts/check-discovery-output.py
+          ln -s "$(pwd)/build" .quality-root
+        env:
+          CF_WEB_ANALYTICS_TOKEN: ${{ vars.CF_WEB_ANALYTICS_TOKEN }}
+      - name: Run Lighthouse CI
+        run: npx --yes @lhci/cli@0.16.x autorun
+      - name: Archive quality reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: |
+            .quality-reports/
+            .lighthouseci/
+          include-hidden-files: true
