@@ -20,6 +20,15 @@
       "published": null,
       "updated": null,
       "type": "ProfilePage"
+    },
+    {
+      "title": "Farout LLMs | Protim Roy",
+      "url": "https://www.protimroy.com/farout-llms/",
+      "markdown": "https://www.protimroy.com/farout-llms/index.md",
+      "description": "A mechanism-first field guide to unconventional language models, by Protim Roy. Compare recurrence, state spaces, diffusion, memory, and more.",
+      "published": null,
+      "updated": null,
+      "type": "WebPage"
     }
   ]
 }

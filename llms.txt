@@ -4,6 +4,7 @@
 
 ## Public pages
 - [Protim Roy](https://www.protimroy.com/index.md): Personal website, research portfolio and engineering publications. (canonical: https://www.protimroy.com/)
+- [Farout LLMs | Protim Roy](https://www.protimroy.com/farout-llms/index.md): A mechanism-first field guide to unconventional language models, by Protim Roy. Compare recurrence, state spaces, diffusion, memory, and more. (canonical: https://www.protimroy.com/farout-llms/)
 
 ## Related sites
 - [Pro-Log](https://www.protimroy.com/pro-log/llms.txt)
