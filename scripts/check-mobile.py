@@ -71,6 +71,18 @@ with tempfile.TemporaryDirectory() as tmp:
                         if design is not None:
                             if reference_design is None: reference_design=design
                             design_ok=design_ok and design==reference_design
+                        if design is not None:
+                            # The refinement must not replace Bulma's existing scheme.
+                            theme_ok=page.evaluate("""() => {
+                              const body=document.body, title=document.querySelector('#content > .title'), nav=document.querySelector('.navbar');
+                              const sample=()=>[getComputedStyle(body).backgroundColor,getComputedStyle(body).color,getComputedStyle(title).color,getComputedStyle(nav).backgroundColor];
+                              const before=sample();
+                              body.classList.remove('site-reference');
+                              const original=sample();
+                              body.classList.add('site-reference');
+                              return before.every((value,i)=>value===original[i]);
+                            }""")
+                            design_ok=design_ok and theme_ok
                         toc=page.locator("details.article-toc:visible").first
                         toc_ok=True
                         if toc.count():
