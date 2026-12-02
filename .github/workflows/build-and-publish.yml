@@ -31,6 +31,21 @@ jobs:
           CF_WEB_ANALYTICS_TOKEN: ${{ vars.CF_WEB_ANALYTICS_TOKEN }}
       - name: Validate generated discovery outputs
         run: python3 scripts/check-discovery-output.py
+      - name: Install mobile browser test tools
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 -m pip install --user playwright==1.65.3
+          python3 -m playwright install --with-deps chromium
+      - name: Mobile and desktop browser reflow
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/check-mobile.py
+      - name: Archive mobile screenshots and report
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-audit
+          path: runs/mobile-audit/
+          if-no-files-found: ignore
       - name: Publish
         if: github.event_name != 'pull_request'
         uses: peaceiris/actions-gh-pages@v4

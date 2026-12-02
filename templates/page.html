@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
+    <meta charset="utf-8">
     <title>{{title}}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     {{& theme.head}}
@@ -29,7 +30,7 @@
           <span class="icon-text">{{& lucide.apple}}
             <span>{{title}}</span></span>
         </h1>
-        {{& meta }}
+        <!-- Page metadata is exposed through discovery and SEO, not a visible debug table. -->
         
         <p class="subtitle" style="font-size:95%;" >{{ description }}</p>
         <section class="content" style="font-size:75%;" >

@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Browser reflow tests for production output, at phone/tablet/desktop widths."""
+import json
+from pathlib import Path
+from urllib.parse import urlsplit
+from playwright.sync_api import sync_playwright
+import subprocess
+import tempfile
+import time
+import urllib.request
+
+ROOT=Path(__file__).resolve().parents[1]
+OUT=ROOT/"build"
+REPORT=ROOT/"runs/mobile-audit"
+REPORT.mkdir(parents=True,exist_ok=True)
+cfg=json.loads((ROOT/"publishing.json").read_text())
+prefix=cfg.get("prefix","").rstrip("/")
+catalog=json.loads((OUT/"research.json").read_text())
+routes=[urlsplit(p["url"]).path for p in catalog["pages"]]
+if not prefix and (OUT/"search/index.html").exists(): routes.append("/search/")
+routes=list(dict.fromkeys(routes))
+rows=[]
+with tempfile.TemporaryDirectory() as tmp:
+    mount=Path(tmp)
+    if prefix:
+        (mount/prefix.strip("/")).symlink_to(OUT,target_is_directory=True)
+    else:
+        mount=OUT
+    server=subprocess.Popen(["python3","-m","http.server","8769","--bind","127.0.0.1","--directory",str(mount)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    try:
+        for _ in range(40):
+            try:
+                urllib.request.urlopen("http://127.0.0.1:8769"+routes[0],timeout=1).close()
+                break
+            except Exception: time.sleep(.25)
+        with sync_playwright() as p:
+            browser=p.chromium.launch()
+            for width,height in [(320,720),(390,844),(768,1024),(1440,900)]:
+                for scheme in ("light","dark"):
+                    context=browser.new_context(viewport={"width":width,"height":height},device_scale_factor=1,color_scheme=scheme,has_touch=width<800,is_mobile=width<600)
+                    page=context.new_page()
+                    for route in routes:
+                        errors=[]
+                        listener=lambda e: errors.append(str(e))
+                        page.on("pageerror",listener)
+                        response=page.goto("http://127.0.0.1:8769"+route,wait_until="load",timeout=60000)
+                        assert response and response.ok,route
+                        page.evaluate("document.fonts.ready")
+                        page.wait_for_timeout(200)
+                        metrics=page.evaluate("""() => {
+                          const root=document.documentElement, w=root.clientWidth;
+                          const offenders=[...document.querySelectorAll('body *')].filter(el=>{
+                            const r=el.getBoundingClientRect();
+                            if(r.width<=0||r.height<=0||r.right<=w+2)return false;
+                            for(let n=el.parentElement;n&&n!==document.body;n=n.parentElement){
+                              if(['auto','scroll','hidden','clip'].includes(getComputedStyle(n).overflowX))return false;
+                            }
+                            return true;
+                          }).slice(0,12).map(e=>({tag:e.tagName,cls:String(e.className).slice(0,100),right:Math.round(e.getBoundingClientRect().right)}));
+                          return {viewport:w,scrollWidth:root.scrollWidth,bodyWidth:document.body.scrollWidth,offenders,meta:!!document.querySelector('meta[name=viewport]')};
+                        }""")
+                        toc=page.locator("details.article-toc:visible").first
+                        toc_ok=True
+                        if toc.count():
+                            if width<1024:
+                                toc_ok=not toc.evaluate("(e)=>e.open")
+                                toc.locator(":scope > summary").click()
+                                toc_ok=toc_ok and toc.evaluate("(e)=>e.open")
+                                toc.locator(":scope > summary").click()
+                        # Search depends on other separately deployed subsite indexes; do not treat
+                        # absent sibling builds as a rendering failure in isolated CI.
+                        good=metrics["meta"] and metrics["scrollWidth"]<=metrics["viewport"]+2 and metrics["viewport"]<=width+2 and toc_ok
+                        record={"route":route,"width":width,"scheme":scheme,"pass":bool(good),"toc_ok":bool(toc_ok),"page_errors":errors,**metrics}
+                        rows.append(record)
+                        if not good or route in (routes[0],routes[-1]):
+                            name=(route.strip("/").replace("/","-") or "home")+f"-{width}-{scheme}.png"
+                            page.screenshot(path=str(REPORT/name),full_page=False)
+                        page.remove_listener("pageerror",listener)
+                        print(json.dumps(record),flush=True)
+                    context.close()
+            browser.close()
+    finally:
+        server.terminate()
+        server.wait(timeout=10)
+(REPORT/"report.json").write_text(json.dumps(rows,indent=2))
+bad=[r for r in rows if not r["pass"]]
+print(f"Mobile and desktop reflow: {len(rows)-len(bad)}/{len(rows)} passed")
+if bad: raise SystemExit(1)

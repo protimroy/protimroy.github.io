@@ -29,3 +29,58 @@
 @media(max-width:600px) {
   .content :is(.goku-data-table,.fsp-data-table,.scientific-data-table) :is(th,td) { padding:.4rem .5rem; }
 }
+
+/* Mobile-first reflow: never hide page overflow; wide data stays locally scrollable. */
+html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+.content, #content, .article-shell, .article-grid, .article-content, .article-toc { min-width:0; }
+.content :is(pre, .table-wrap, .science-table-wrap, .data-table-wrap, .curve-scroll, .scale-chart-wrap, .alopex-chart, .math-block, .seed-pairs) { max-width:100%; overflow-x:auto; }
+.content :is(pre, .katex-display, .goku-table-scroll, .fsp-table-scroll, .scientific-table-scroll, .data-table-wrap) { overscroll-behavior-inline:contain; }
+.content .goku-table-scroll > table { min-width:max-content; }
+.content :is(figure, .interactive-figure-frame, .paper-section, .science-panel, .claim, .mechanism-lab, .data-toolbar, .bibliography-toolbar) { min-width:0; max-width:100%; box-sizing:border-box; }
+.article-toc > summary { cursor:pointer; font-weight:600; line-height:1.4; }
+.article-toc > .toc-inner { margin-top:.7rem; }
+.article-toc:not(:has(.table-of-contents)) { display:none; }
+.article-toc .toc-inner .menu-label { display:none; }
+.article-toc .toc-inner a { overflow-wrap:anywhere; }
+@media (max-width:1023px) {
+  .article-toc { position:static; max-height:none; }
+  .article-grid { grid-template-columns:minmax(0,1fr); gap:1rem; }
+  .article-toc > summary { min-height:44px; display:list-item; padding:.65rem 0; }
+  .article-toc { padding:.35rem .85rem; }
+  .article-topbar { flex-wrap:wrap; gap:.25rem .85rem; justify-content:flex-start; margin-bottom:1rem; }
+  .article-topbar a { min-height:44px; display:inline-flex; align-items:center; }
+  .article-content .content .margin-figure,.article-content .content .sidenote { float:none; width:auto; max-width:100%; margin:1rem 0; }
+}
+@media (max-width:600px) {
+  body > .section { padding:1rem .9rem 2rem; }
+  body > .section > .container { width:100%; max-width:100%; min-width:0; }
+  body > .section .navbar { min-height:0; margin-bottom:.65rem !important; }
+  body > .section .navbar-menu.is-active { display:block; padding:0; }
+  body > .section :is(.navbar-start,.navbar-end) { display:flex; flex-wrap:wrap; gap:.25rem .75rem; }
+  body > .section .navbar-item { display:inline-flex; align-items:center; padding:.4rem .25rem; min-height:44px; }
+  body > .section #content > .title { font-size:clamp(1.65rem,6vw,2.2rem); line-height:1.2; overflow-wrap:anywhere; }
+  body > .section #content > .title .icon-text { flex-wrap:wrap; gap:.25rem; }
+  body > .section #content > .subtitle { font-size:1rem !important; line-height:1.5; overflow-wrap:anywhere; }
+  body > .section #content > .content { font-size:1rem !important; line-height:1.6; overflow-wrap:anywhere; }
+  body > .section #content > .content > table:not(.goku-data-table) { width:100%; table-layout:fixed; }
+  body > .section #content > .content > table :is(th,td) { overflow-wrap:anywhere; }
+  .article-shell { padding:1rem .9rem 2.5rem !important; }
+  .article-shell .article-header { margin-bottom:1.25rem; }
+  .article-shell .article-title { font-size:clamp(1.65rem,6.5vw,2.25rem); line-height:1.17; overflow-wrap:anywhere; }
+  .article-shell .article-dek { font-size:1rem; line-height:1.5; }
+  .article-content .content { font-size:1rem; line-height:1.65; overflow-wrap:anywhere; }
+  .article-content .content > p:first-child { font-size:1rem; }
+  .article-content .content :is(pre, .interactive-figure-frame) { padding:.65rem; }
+  .content :is(.scientific-figure,.article-figure,.margin-figure,.interactive-figure) { margin:1.25rem 0; }
+  .content :is(.data-toolbar,.bibliography-toolbar,.rp-controls,.rp-label) { flex-wrap:wrap; }
+  .content :is(input:not([type=checkbox]):not([type=radio]),select,textarea,button) { min-height:44px; font-size:16px; max-width:100%; }
+  .content :is(input,select,textarea) { min-width:0; }
+  .content .rp-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .content .quality-row { grid-template-columns:minmax(0,1fr); gap:.25rem; }
+  .content .quality-axis { flex-wrap:wrap; }
+  .content .post_title a { display:inline-block; padding-block:.2rem; }
+  .content .post_date { font-size:.875rem; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .content *, .article-topbar * { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; }
+}
