@@ -69,8 +69,10 @@ with tempfile.TemporaryDirectory() as tmp:
                         design_required=bool(prefix) or route=="/"
                         design_ok=not design_required or design is not None
                         if design is not None:
-                            if reference_design is None: reference_design=design
-                            design_ok=design_ok and design==reference_design
+                            # Article rails intentionally narrow the desktop reading column.
+                            comparable={k:v for k,v in design.items() if k!="contentWidth"}
+                            if reference_design is None: reference_design=comparable
+                            design_ok=design_ok and comparable==reference_design
                         if design is not None:
                             # The refinement must not replace Bulma's existing scheme.
                             theme_ok=page.evaluate("""() => {
@@ -91,6 +93,34 @@ with tempfile.TemporaryDirectory() as tmp:
                                 toc.locator(":scope > summary").click()
                                 toc_ok=toc_ok and toc.evaluate("(e)=>e.open")
                                 toc.locator(":scope > summary").click()
+                                toc_ok=toc_ok and toc.evaluate("(e)=>getComputedStyle(e).position==='static'")
+                            else:
+                                # The rail must occupy its own column and track the reading position.
+                                toc_ok=toc.evaluate("""e=>{
+                                  const main=e.parentElement.querySelector(':scope > .content');
+                                  const r=e.getBoundingClientRect(), m=main.getBoundingClientRect();
+                                  const links=[...e.querySelectorAll('.table-of-contents a[href^="#"]')];
+                                  return e.open && getComputedStyle(e).position==='sticky' &&
+                                    r.left>=m.right-1 && r.width>0 &&
+                                    links.filter(a=>a.getAttribute('aria-current')==='location').length===1;
+                                }""")
+                                # Exercise the sticky behavior on articles long enough to scroll.
+                                sticky=page.evaluate("""()=>{
+                                  const e=document.querySelector('.article-toc');
+                                  const p=e.parentElement.getBoundingClientRect();
+                                  const initial=e.getBoundingClientRect();
+                                  const offset=parseFloat(getComputedStyle(e).top);
+                                  const dy=Math.max(0,initial.top-offset+60);
+                                  if(document.documentElement.scrollHeight-innerHeight<dy ||
+                                     p.bottom-dy<offset+initial.height+10) return null;
+                                  window.scrollTo(0,dy);
+                                  return {offset,dy};
+                                }""")
+                                if sticky is not None:
+                                    page.wait_for_timeout(100)
+                                    toc_ok=toc_ok and abs(toc.evaluate("e=>e.getBoundingClientRect().top")-sticky["offset"])<=2
+                                    page.evaluate("window.scrollTo(0,0)")
+                                    page.wait_for_timeout(100)
                         # Search depends on other separately deployed subsite indexes; do not treat
                         # absent sibling builds as a rendering failure in isolated CI.
                         good=metrics["meta"] and metrics["scrollWidth"]<=metrics["viewport"]+2 and metrics["viewport"]<=width+2 and toc_ok and design_ok
