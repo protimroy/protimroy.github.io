@@ -28,3 +28,5 @@ Every page must be usable at 320px and 390px phone widths, 768px tablet and 1440
 The Engineering Log index and Dagster article are the canonical design. Follow `docs/site-design-system.md`; preserve the ordinary Goku/Bulma page shell and use Distill-style scientific components within it. No per-article global typography, palette or shell overrides.
 
 Editorial refinements may adjust type hierarchy, leading, whitespace and component styling, but must preserve Bulma's existing light/dark palette, navbar, title mark and page geometry. Use the shared component classes in `docs/site-design-system.md`; no new page-specific themes.
+
+Use the original Dagster type scale and site identity. Scientific component refinements remain; long articles use the shared sticky right-hand Contents rail on desktop and a collapsible disclosure on mobile. Validate navigation and local scrolling, not a separate page theme.
