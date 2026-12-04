@@ -1,8 +1,244 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-11-27",
+  "updated": "2026-12-04",
   "families": ["Recurrent", "State space", "Hybrid", "Diffusion", "Low-bit", "Memory", "Token compression", "Attention", "Graph"],
   "entries": [
+    {
+      "id": "attention-routing-kernels",
+      "name": "Ark / Attention Routing Kernels",
+      "date": "2026-12-03",
+      "status": "Include",
+      "families": [
+        "Attention",
+        "Hybrid",
+        "Memory",
+        "Recurrent"
+      ],
+      "scale": "400M to about 2B; up to 200B training tokens",
+      "context": "Memory compared at 8K; separate inference benchmarks up to 64K",
+      "generation": "Autoregressive",
+      "mixing": "Learned, exclusive write routing to softmax KV or gated linear recurrence",
+      "composition": "Each layer and KV group uses a router and two memories. Queries read both using a shared normalization.",
+      "state": "Fixed-size recurrent state plus a variable-length, sparsely populated KV cache.",
+      "availability": "Research paper and author code",
+      "summary": "At write time, each token is either kept as an individually addressable KV entry or folded into a recurrent summary. Every query can read from both memories.",
+      "novelty": "Layer-wise hybrids allocate exact retrieval by layer and LoGo allocates global access by query. Ark instead learns which writes deserve an exact slot within each layer and KV group, rather than just dropping the remaining writes.",
+      "evidence": "At about 2B and 200B training tokens, it stores 45% fewer state and cache elements than the 1:4 hybrids at 8K while scoring within one point of the GDN 1:4 zero-shot average.",
+      "limits": "Tokens folded into the recurrent summary cannot later be recalled as exact slots. The retained cache still grows, routing rates are input dependent, and hard long-context retrieval can trail dense attention.",
+      "diagram": {
+        "steps": [
+          "Token write",
+          "Route by KV group",
+          "Exact slot or recurrent state",
+          "Joint read"
+        ],
+        "accent": 1,
+        "caption": "The learned write decision determines which tokens remain separately addressable."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.06276"
+        },
+        {
+          "label": "Author code",
+          "url": "https://github.com/goombalab/ark"
+        }
+      ]
+    },
+    {
+      "id": "laland",
+      "name": "LaLanD",
+      "date": "2026-12-03",
+      "status": "Watch",
+      "families": [
+        "Diffusion",
+        "Recurrent",
+        "Hybrid"
+      ],
+      "scale": "1.3B parameters; 120B DCLM training tokens",
+      "context": "1K training context; selected evaluations extend to 64K",
+      "generation": "Full-canvas absorbing-mask diffusion",
+      "mixing": "Independently parameterized forward and reverse RWKV-7 with featurewise fusion",
+      "composition": "Paired delta-memory scans process the same noisy canvas. A learned gate fuses the two directions and a noise-level signal conditions the denoising block.",
+      "state": "Each directional recurrent state is fixed-size, but the full token canvas is revisited at each denoising step.",
+      "availability": "Research paper",
+      "summary": "Uses two directional RWKV-7 scans to denoise an entire answer canvas, with a learned featurewise gate deciding how to combine evidence from each direction.",
+      "novelty": "B³D-RWKV uses a blockwise recurrent layout, while DiffuMamba already scans full canvases using Mamba-2 and additive fusion. LaLanD brings selective RWKV-7 memory to full-canvas denoising with a learned directional merge.",
+      "evidence": "At 1.3B and 120B training tokens, the authors report lower masked-diffusion perplexity estimates on five of seven corpora than published matched-budget comparisons.",
+      "limits": "Cross-paper estimates are not same-run autoregressive likelihood comparisons. Directional gate ablations show only a small loss difference, and repeated scans do not make full generation constant-cost or constant-memory.",
+      "diagram": {
+        "steps": [
+          "Masked canvas",
+          "Two directional scans",
+          "Featurewise merge",
+          "Updated canvas"
+        ],
+        "accent": 2,
+        "caption": "Each denoising pass recomputes bidirectional evidence over the evolving canvas."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.05460"
+        }
+      ]
+    },
+    {
+      "id": "recurloop-transformer",
+      "name": "Recurloop Transformer",
+      "date": "2026-12-02",
+      "status": "Include",
+      "families": [
+        "Recurrent",
+        "Memory",
+        "Attention"
+      ],
+      "scale": "113M to 1.3B; up to 130B unique tokens",
+      "context": "2K–8K training contexts, depending on model size; separate cached-decoding measurements",
+      "generation": "Autoregressive with shared-depth and cross-token recurrence",
+      "mixing": "Causal attention plus gated and rescaled preceding-token feedback",
+      "composition": "A shared core loops in depth, while a dual-stream residual keeps one clean current-token channel and one feedback-augmented channel. Training alternates two and three right-shifted feedback passes.",
+      "state": "Carries preceding-token latent feedback and ordinary attention KV. The training-aligned two-pass decode uses two pass-specific caches.",
+      "availability": "Research paper",
+      "summary": "The model iteratively refines each token through a shared core and feeds its continuous output into the next token without overwriting that token's own embedding stream.",
+      "novelty": "Depth-looped models such as Huginn iterate within a token; cross-token feedback models propagate between tokens. The new combination uses an asymmetric two-stream layout to retain both signals and a diagonal pass dependency for parallel cached decoding.",
+      "evidence": "At 1.3B the authors report +9.76 points on Extended46 versus their looped control at matched training FLOPs, with equal rounded validation cross-entropy.",
+      "limits": "The matched-data comparisons center on one pretraining recipe. The strongest training-aligned decode setting doubles pass-specific KV; reported fast decoding is at batch one, not a serving-throughput evaluation.",
+      "diagram": {
+        "steps": [
+          "Current token",
+          "Clean and feedback streams",
+          "Looped core",
+          "Next-token feedback"
+        ],
+        "accent": 2,
+        "caption": "Continuous state crosses token boundaries while a shared core iterates within each token."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.03907"
+        }
+      ]
+    },
+    {
+      "id": "bitstate",
+      "name": "BitState",
+      "date": "2026-12-01",
+      "status": "Include",
+      "families": [
+        "Low-bit",
+        "Recurrent",
+        "Memory"
+      ],
+      "scale": "8–128 Mbit parameter budgets; up to 40M training targets",
+      "context": "128-token training windows; validation extrapolation to 1,024 tokens",
+      "generation": "Autoregressive with integer vocabulary scores",
+      "mixing": "Binary parameter projections, discrete recurrent gates, and fixed-point state",
+      "composition": "A tied binary codebook feeds gated recurrent layers; an integer readout scores the vocabulary. Training uses floating-point shadow parameters.",
+      "state": "Fixed-size bounded multi-level integer state per layer; no growing KV cache.",
+      "availability": "Research paper",
+      "summary": "Uses learned one-bit parameters while retaining multi-level integer memory. The reference forward pass implements its transition and vocabulary scoring in integer or bitwise arithmetic.",
+      "novelty": "BitNet b1.58 uses ternary projections and a Transformer scaffold; MatMul-free LM is also low-bit but not this discrete state machine. BitState makes the selective recurrent transition and readout discrete, not just the weights.",
+      "evidence": "At a matched 128-Mbit storage budget it reduces validation NLL by 0.14–0.24 nats versus BitNet b1.58 across WikiText-103 and TinyStories.",
+      "limits": "Training budgets are small; there is no foundation-scale pretraining. Energy estimates model arithmetic operations rather than measuring end-to-end hardware power or throughput.",
+      "diagram": {
+        "steps": [
+          "Binary token code",
+          "Integer gated transition",
+          "Bounded state",
+          "Integer scores"
+        ],
+        "accent": 2,
+        "caption": "One-bit weights do not force one-bit memory: the bounded recurrent state has more levels."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.01664"
+        }
+      ]
+    },
+    {
+      "id": "stackable-sequence-compression",
+      "name": "Shorter Sequences, Faster Models",
+      "date": "2026-12-01",
+      "status": "Include",
+      "families": [
+        "Token compression",
+        "Attention"
+      ],
+      "scale": "79M–537M non-embedding parameters trained; 7B throughput-only test",
+      "context": "Quality evaluated through 8,192 tokens; separate throughput tests extend to 1M",
+      "generation": "Single-token autoregression over a compressed internal sequence",
+      "mixing": "Learned fixed-block embedding projection followed by ordinary causal attention",
+      "composition": "A normalized projection compresses groups of token embeddings before a stock Transformer. The last partially filled group is repacked at each output step.",
+      "state": "One persistent KV position per completed group plus a mutable partial tail; KV length still grows.",
+      "availability": "Research paper",
+      "summary": "Uses a single compressed-resolution Transformer to read both prompts and generated text, while emitting one ordinary token at a time from the last, possibly incomplete group.",
+      "novelty": "Unlike MEGABYTE or Byte Latent Transformer, it neither hands off to a separate local decoder nor expands back to token resolution. Training makes each partial-block phase read identical completed-block KV to match inference.",
+      "evidence": "At 537M non-embedding parameters and 2× compression, the authors report near parity with the uncompressed control on WikiText, LAMBADA, and average RULER needle retrieval.",
+      "limits": "Higher compression notably hurts some retrieval and language tasks. The 7B and million-token headline is a throughput test with random weights, not a quality result.",
+      "diagram": {
+        "steps": [
+          "Token embeddings",
+          "Learned group projection",
+          "Stock Transformer",
+          "Emit one token"
+        ],
+        "accent": 1,
+        "caption": "The same compressed trunk decodes as the final group fills, with no separate token-resolution path."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.02368"
+        }
+      ]
+    },
+    {
+      "id": "molt",
+      "name": "Mixture-of-Loops Transformer / U-MoLT",
+      "date": "2026-11-26",
+      "status": "Include",
+      "families": [
+        "Recurrent",
+        "Attention",
+        "Memory"
+      ],
+      "scale": "700M and 1.5B dense; 3B MoE; 400B training tokens",
+      "context": "4K pretraining context; separate decoding microbenchmarks",
+      "generation": "Autoregressive with a shared-depth loop and embedding restart",
+      "mixing": "Causal attention reads past-position KV from earlier loops and local KV from the current loop",
+      "composition": "MoLT restarts hidden activations from the embedding at each loop. Its U-shaped variant separates the KV-building encoder from the prediction decoder and skips unused decoder traversals.",
+      "state": "Stores KV across loop passes; the dependency change enables parallel execution but does not make memory constant-size.",
+      "availability": "Research paper and author repository",
+      "summary": "Passes selectively readable KV, rather than the current token's final hidden activation, between depth loops. An embedding restart removes the same-position dependence on the prior loop.",
+      "novelty": "Unlike conventional shared-depth loops such as Huginn, a later loop reads strictly earlier positions from prior-loop memory instead of consuming its own previous-loop state. That permits a different execution schedule without discarding all prior-loop information.",
+      "evidence": "At 400B training tokens, the authors report +2.1 points on a ten-task average for 3B U-MoLT versus their OLMo3 comparator.",
+      "limits": "Latency parity is demonstrated at 113M, not at the largest quality-evaluation scale. The measured advantages vary across model scales and workloads.",
+      "diagram": {
+        "steps": [
+          "Restart from embedding",
+          "Read earlier-loop KV",
+          "Build loop memory",
+          "Prediction decoder"
+        ],
+        "accent": 1,
+        "caption": "Loop-to-loop communication flows through earlier token positions, not the current token's previous activation."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2611.34923"
+        },
+        {
+          "label": "Author repository",
+          "url": "https://github.com/hustvl/MoLT"
+        }
+      ]
+    },
     {
       "id": "geometry-workspace",
       "name": "The Missing Root / Object Workspace",
