@@ -25,6 +25,9 @@
     {
       "path": "/farout-llms/",
       "catalog": "farout-llms/architectures.json"
+    },
+    {
+      "path": "/timing-lab/"
     }
   ],
   "analytics_site_token": "0113ffd92a434fc4a0b409ad6364b8b9"
