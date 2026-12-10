@@ -29,6 +29,15 @@
       "published": null,
       "updated": null,
       "type": "WebPage"
+    },
+    {
+      "title": "Timing Lab | Protim Roy",
+      "url": "https://www.protimroy.com/timing-lab/",
+      "markdown": "https://www.protimroy.com/timing-lab/index.md",
+      "description": "Two executable engineering case studies: verified inverse WaveDrom and a datasheet-driven DDR2 simulator.",
+      "published": null,
+      "updated": null,
+      "type": "WebPage"
     }
   ]
 }
