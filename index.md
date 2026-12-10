@@ -18,7 +18,12 @@ Welcome to the home page of Protim Roy. I am a computer scientist / software dev
   | Research 
 
   | Farout LLMs (https://www.protimroy.com/farout-llms/)
-A field guide to unconventional language-model architectures. 
+A field guide to unconventional language-model architectures.
+  | Projects
+
+  | Timing Lab (https://www.protimroy.com/timing-lab/)
+Verified inverse WaveDrom and a datasheet-driven DDR2 simulator.
+ 
 
   | Blogs  
 
