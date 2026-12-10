@@ -22,6 +22,12 @@ template: page.html
     <td><a href="/farout-llms/">Farout LLMs</a><br>A field guide to unconventional language-model architectures.</td>
   </tr>
   <tr>
+    <th>Projects</th>
+  </tr>
+  <tr>
+    <td><a href="/timing-lab/">Timing Lab</a><br>Verified inverse WaveDrom and a datasheet-driven DDR2 simulator.</td>
+  </tr>
+  <tr>
     <th>Blogs</th>
     <!-- <th>November 2024</th> -->
   </tr>
