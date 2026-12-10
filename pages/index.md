@@ -19,7 +19,9 @@ template: page.html
     <th>Research</th>
   </tr>
   <tr>
-    <td><a href="/farout-llms/">Farout LLMs</a><br>A field guide to unconventional language-model architectures.</td>
+    <td><a href="/farout-llms/">Farout LLMs</a><br>A field guide to unconventional language-model architectures.</td></tr>
+  <tr>
+    <td><a href="/neural-phenomena/">Neural Phenomena Atlas</a><br>A living field guide to neural learning, memory, retrieval and adaptation.</td>
   </tr>
   <tr>
     <th>Projects</th>
