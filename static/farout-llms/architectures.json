@@ -1,8 +1,314 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-04",
+  "updated": "2026-12-11",
   "families": ["Recurrent", "State space", "Hybrid", "Diffusion", "Low-bit", "Memory", "Token compression", "Attention", "Graph"],
   "entries": [
+    {
+      "id": "sc-dllm",
+      "name": "SC-dLLM / Into the Continuum",
+      "date": "2026-12-10",
+      "status": "Include",
+      "families": [
+        "Diffusion",
+        "Hybrid"
+      ],
+      "scale": "1.5B and 7B; about 1.1B additional training tokens at 7B",
+      "context": "32-token blocks; 2,048-token context limit in the matched code throughput comparison",
+      "generation": "Blockwise semi-continuous diffusion",
+      "mixing": "Bidirectional denoising within a block, conditioned on a causal prefix",
+      "composition": "An autoregressive backbone and its vocabulary head are adapted to read masks, continuous states and clean tokens. Confidence-based commitments turn resolved positions into discrete context.",
+      "state": "Completed blocks use prefix KV; the active block maintains continuous states only for unresolved slots.",
+      "availability": "Paper with author-linked code and checkpoints",
+      "summary": "Starts a block with discrete masks, refines unresolved positions in continuous space, and commits them individually as ordinary tokens.",
+      "novelty": "Fast-dLLM v2 converts autoregressive models to discrete block diffusion. SC-dLLM instead feeds intermediate continuous states back into the same backbone and vocabulary head; earlier continuous adaptation schemes such as TESS 2 use a much larger training budget and different generation granularity.",
+      "evidence": "At 7B, the authors report +1.83 and +8.47 points and 1.27× and 1.14× throughput on HumanEval Plus and MBPP Plus, respectively, versus Fast-dLLM v2.",
+      "limits": "The 1.1B count excludes inherited pretraining. Reported throughput gains are workload-specific, and the paper's step and sub-block sweeps show sharp quality losses under aggressive settings.",
+      "diagram": {
+        "steps": [
+          "Masked block",
+          "Continuous refinement",
+          "Commit confident tokens",
+          "Cache completed block"
+        ],
+        "accent": 1,
+        "caption": "Unresolved slots retain continuous state while committed slots become ordinary context."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.16310"
+        }
+      ]
+    },
+    {
+      "id": "loopbit",
+      "name": "LoopBit",
+      "date": "2026-12-10",
+      "status": "Include",
+      "families": [
+        "Low-bit",
+        "Recurrent",
+        "Hybrid"
+      ],
+      "scale": "Qwen3.5-4B converted to a reported 1.42 GB checkpoint",
+      "context": "Evaluated on long reasoning traces; no new supported context ceiling established",
+      "generation": "Autoregressive with repeated middle periods",
+      "mixing": "Shared ternary projections with pass-specific 16-bit low-rank corrections and token gates",
+      "composition": "Each of five middle periods of a Gated DeltaNet and full-attention hybrid executes multiple passes. Later corrections are initialized from quantization residuals left by earlier passes.",
+      "state": "Repeats hybrid state updates and attention; the evaluated design does not share KV across passes.",
+      "availability": "Research paper",
+      "summary": "Reuses low-bit weights at each pass but changes what that pass computes through a small learned residual and token gate.",
+      "novelty": "Quantizing an already looped model leaves existing recurrence intact; full-precision loop upcycling adds depth without targeting quantization error. LoopBit builds a new recurrence around a shared ternary core and trains each extra pass to correct a different residual.",
+      "evidence": "Before loop-only reinforcement learning, the 1.42 GB model beats the 1.30 GB single-pass ternary control by 3.8 AIME points and 1.9 points on the thinking-mode core average.",
+      "limits": "One 4B backbone and one reinforcement-learning seed. The measured decoder uses materialized BF16 weights and is 2.3× slower per token at three passes. Final comparisons combine extra data and reinforcement learning as well as looping.",
+      "diagram": {
+        "steps": [
+          "Ternary core",
+          "First pass",
+          "Pass-specific correction",
+          "Gated refinement"
+        ],
+        "accent": 2,
+        "caption": "The expensive weights are shared; each repeated pass gets a different small correction."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.15928"
+        }
+      ]
+    },
+    {
+      "id": "heco",
+      "name": "HeCo / Fast–Slow Hebbian Co-Processor",
+      "date": "2026-12-10",
+      "status": "Watch",
+      "families": [
+        "Memory",
+        "Hybrid"
+      ],
+      "scale": "Frozen Gemma 4 backbones at 4.63B and 25.23B; 4 KiB slow operator bank",
+      "context": "Single- to multi-step symbolic episodes; no new context ceiling claimed",
+      "generation": "Ordinary LM decoding with an optional single-token task readout",
+      "mixing": "Fast outer-product entity memory and slow feedback-driven operator averaging",
+      "composition": "Attaches after final normalization and before the vocabulary head. It composes supplied operators in its own state and routes the result to token logits.",
+      "state": "Fast bindings reset each episode; a small slow bank persists and updates across episodes. Backbone attention is unchanged.",
+      "availability": "Research paper",
+      "summary": "Separates remembering an entity's starting state from learning how its transitions behave, and assigns them different memory lifetimes.",
+      "novelty": "Unlike Gated DeltaNet or TTT-style internal memory, it places a dedicated task-specific state machine on a frozen LM's readout path. Local updates change only the cross-episode operator bank, not the backbone or fast bindings.",
+      "evidence": "On held-out three-step episodes, six checkpoints average 43.73% exact match for the dense backbone and 94.15% for MoE. Rebuilding cleared slow state from paired feedback restores single-step accuracy.",
+      "limits": "The tasks supply operator order and use eight digit states. Native prompt controls usually hit their generation cap. An online gradient bank attains higher cumulative accuracy after rule shifts.",
+      "diagram": {
+        "steps": [
+          "Bind episode entities",
+          "Update slow rules",
+          "Compose supplied operators",
+          "Read out answer"
+        ],
+        "accent": 1,
+        "caption": "Fast bindings are reset; learned transition rules can survive the episode."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.16354"
+        }
+      ]
+    },
+    {
+      "id": "async-attention",
+      "name": "Async Attention",
+      "date": "2026-12-10",
+      "status": "Include",
+      "families": [
+        "Attention",
+        "Hybrid"
+      ],
+      "scale": "About 12B-parameter MoE; about 3.5T training tokens in the study",
+      "context": "Decode timing measured from 128K to 10M context; not a quality guarantee at 10M",
+      "generation": "Autoregressive with delayed attention outputs",
+      "mixing": "Causally shifted attention reads consumed by later tokens or layers",
+      "composition": "Local synchronous computation can continue while a delayed context read runs; the result is injected at a later position or depth.",
+      "state": "Dense variants retain KV; CPU sparse variants bound GPU-resident attention memory by moving storage and search to the host.",
+      "availability": "Research paper",
+      "summary": "Changes when the model consumes an attention result, so some context reads can run outside the immediate decode dependency chain.",
+      "novelty": "Instead of predicting or prefetching the next layer's query, the trained computation graph actually consumes older attention outputs. Pipeline-native Transformers applied a related delayed-use idea to expert and FFN work; here it changes what cross-token evidence reaches each decode step.",
+      "evidence": "Model-quality ablations report a 0.3-point average drop. Dense GPU measurements report 1.9–4.9× lower attention decode latency across the tested lengths; separate tables report whole-model latency.",
+      "limits": "No prefill or training speedup from the shift. Sparse CPU gains assume prior indexing and suitable host capacity; the largest attention-only speedups are not whole-model speedups.",
+      "diagram": {
+        "steps": [
+          "Issue context read",
+          "Continue decoding",
+          "Receive earlier read",
+          "Inject delayed result"
+        ],
+        "accent": 2,
+        "caption": "The network is trained to use a context result after its original position or layer."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.13771"
+        }
+      ]
+    },
+    {
+      "id": "mimimo",
+      "name": "MiMiMo / Expert-Tied Loop",
+      "date": "2026-12-08",
+      "status": "Include",
+      "families": [
+        "Recurrent",
+        "Hybrid",
+        "Attention"
+      ],
+      "scale": "About 700B total, 24B active per token; 24B controls",
+      "context": "Long agent trajectories average about 84K tokens; not a validated context ceiling",
+      "generation": "Autoregressive with two decoder passes",
+      "mixing": "HySparse2 attention and MoE with pass-specific attention, routing and normalization",
+      "composition": "Runs layers 2–23 of the self-decoder twice. Both passes use the same expert modules; the cross-decoder consumes late-pass KV through HySparse2 bridging and reuse.",
+      "state": "KV bridging and reuse still retain selected sequence-dependent KV. The repeated passes share expert weights, not cache entries by virtue of that tie.",
+      "availability": "Research paper",
+      "summary": "Turns a depth loop into repeated access to the same expert bank while making each pass free to route and attend differently.",
+      "novelty": "A fully tied loop repeats attention, routers and experts. Depth upcycling duplicates all of them. MiMiMo ties only expert parameters so the retrieval and control operations can specialize by pass.",
+      "evidence": "At 700B after 87B supervised trajectory tokens, the expert-tied model adds 0.74% parameters and reaches 44.0% DeepSWE versus 37.2% for the fully tied loop. It matches depth upcycling across three task benchmarks.",
+      "limits": "The largest experiment is post-training; the unlooped model runs 47 rather than 69 layer executions per token. Fewer output tokens alone do not establish lower wall-clock cost.",
+      "diagram": {
+        "steps": [
+          "First-pass router",
+          "Shared experts",
+          "Second-pass router",
+          "Cross-decoder readout"
+        ],
+        "accent": 1,
+        "caption": "The expert bank persists across the two passes, but the router and attention change."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.13385"
+        }
+      ]
+    },
+    {
+      "id": "bicameral-ltr",
+      "name": "Bicameral / Latent Tensor Rematerialization",
+      "date": "2026-12-07",
+      "status": "Include",
+      "families": [
+        "Hybrid"
+      ],
+      "scale": "2B effective dense parameters; quality measured at 10B and 40B training tokens",
+      "context": "No new context capacity established; serving results distinguish prefill and decode shapes",
+      "generation": "Autoregressive",
+      "mixing": "Ordinary dense attention and FFNs whose projections are generated from latent codes",
+      "composition": "Small private generators expand stored codes into full projection matrices when needed, with a tiling scheme that distributes generated entries across the matrix.",
+      "state": "Weight and optimizer storage shrink; regular activations and growing attention KV are not compressed by this change.",
+      "availability": "Research paper",
+      "summary": "Stores compressed latent codes instead of permanently retaining all projection weights, then regenerates dense matrices for use.",
+      "novelty": "Hypernetwork adapters typically generate task-specific deltas, and latent weight codecs commonly compress already-trained networks. Bicameral trains the weight generator and latent parameterization from scratch for the whole backbone.",
+      "evidence": "At 2B effective weights, authors report comparable perplexity and zero-shot results to the dense control at 10B and 40B tokens, with half the stored parameters and up to 48% lower training memory.",
+      "limits": "Dense matrix operations still execute. Rematerialization can slow single-sequence prefill and high-batch decoding; system scaling to 8B is not evidence of language quality at 8B.",
+      "diagram": {
+        "steps": [
+          "Stored weight codes",
+          "Small matrix generators",
+          "Dense projections",
+          "Transformer block"
+        ],
+        "accent": 1,
+        "caption": "The persistent representation is compressed, even though the model executes dense projections."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.12167"
+        }
+      ]
+    },
+    {
+      "id": "minimax-msa2",
+      "name": "MiniMax Sparse Attention 2 / MiniMax M4",
+      "date": "2026-12-07",
+      "status": "Include",
+      "families": [
+        "Attention",
+        "Token compression"
+      ],
+      "scale": "MiniMax M4: 2.74T total, 66B active; smaller controlled ablations",
+      "context": "1M-token model context",
+      "generation": "Autoregressive block-sparse attention",
+      "mixing": "Shared-key-value multi-query attention and learned pooled block indexing",
+      "composition": "Every attention layer uses one shared key/value vector per token. An indexer reads an earlier layer's residual stream and pools four index keys at a time before scoring blocks.",
+      "state": "Main and index caches both grow with context; selected main-cache blocks can be offloaded and fetched ahead of use.",
+      "availability": "Dedicated technical paper and vendor report",
+      "summary": "Chooses attention blocks with a compressed index that starts computing two layers in advance, while exact within-block attention reads a single shared key/value representation.",
+      "novelty": "MSA v1 uses grouped-query attention with separate K and V and token-resolution index keys. MSA2 changes the state representation and trains a different cross-layer dependency for block selection rather than adding a prefetcher to the old graph.",
+      "evidence": "The detailed report attributes a fourfold reduction in main per-token KV versus MSA and reports 4.48× prefill and 8.00× decode FP8 sparse-attention kernel throughput. Lookahead is ablated separately.",
+      "limits": "Kernel throughput is not end-to-end model speed. The index still scans historical pooled keys, and much of the controlled quality evidence comes from smaller ablations.",
+      "diagram": {
+        "steps": [
+          "Earlier residual",
+          "Pool and score index",
+          "Fetch selected blocks",
+          "Exact shared-KV read"
+        ],
+        "accent": 0,
+        "caption": "The indexer's learned dependency allows block selection before the target layer needs it."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.07395"
+        },
+        {
+          "label": "Official M4 announcement",
+          "url": "https://www.minimax.io/blog/m4"
+        }
+      ]
+    },
+    {
+      "id": "depth-hybrid-attention",
+      "name": "Depth Hybrid Attention",
+      "date": "2026-12-06",
+      "status": "Watch",
+      "families": [
+        "Attention",
+        "Hybrid",
+        "Recurrent"
+      ],
+      "scale": "2B looped models trained for 100B tokens",
+      "context": "128-token local window in GQA–SWA; separate long-context needle tests",
+      "generation": "Autoregressive with depth recurrence",
+      "mixing": "Same-token depth routing before temporal attention or recurrent writes",
+      "composition": "Keeps separate depth banks for each mixer type. Routes compact latent values for MLA and local anchors for sliding-window or delta-rule branches.",
+      "state": "Preserves the host mixer's temporal cache or fixed-size recurrent state; depth anchors add within-token storage and computation.",
+      "availability": "Research paper",
+      "summary": "Lets a hybrid model route earlier layers' representations into each current temporal mixer without forcing different mixer types into one shared bank.",
+      "novelty": "The earlier Depth-Attention operator mixes standard attention values before temporal attention. DHA splits the source banks by mixer and moves the routing into each mixer's compact representation rather than materializing expanded temporal values.",
+      "evidence": "At 2B and 100B tokens, the authors report +1.84 points over GQA plus sliding-window attention and +1.80 over MLA plus Kimi Delta Attention on an eight-benchmark mean.",
+      "limits": "Evidence is confined to one looped backbone design and two hybrid pairings. Longer-context evidence is based on needle tests, and the paper does not establish end-to-end serving gains.",
+      "diagram": {
+        "steps": [
+          "Earlier same-type layers",
+          "Route within depth bank",
+          "Use native temporal mixer",
+          "Update residual"
+        ],
+        "accent": 1,
+        "caption": "Each mixer gets appropriately shaped depth information without expanding the persistent temporal cache."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.09634"
+        },
+        {
+          "label": "Prior Depth-Attention design",
+          "url": "https://arxiv.org/abs/2606.05014"
+        }
+      ]
+    },
     {
       "id": "attention-routing-kernels",
       "name": "Ark / Attention Routing Kernels",
