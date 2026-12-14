@@ -9,13 +9,13 @@ Rendered public text (figures and interactive behavior may be omitted):
 
 #   Protim Roy 
 
-Welcome to the home page of Protim Roy. I am a computer scientist / software developer with a MSc. My projects and content are documented in my blogs.
+I am an AI/ML engineer with an MSc in Computer Science. My interests include neural computation, attention, recurrent architectures, and learning dynamics.
 
   | Publications  
 
   |  Mini-Batch Alopex-bia For Training Neural Networks (https://atrium.lib.uoguelph.ca/items/7aba3ef1-a606-4717-84ef-67b39d1229fc) 
 
-  | Research 
+  | Resources 
 
   | Farout LLMs (https://www.protimroy.com/farout-llms/)
 A field guide to unconventional language-model architectures.
@@ -27,11 +27,11 @@ Verified inverse WaveDrom and a datasheet-driven DDR2 simulator.
 
   | Blogs  
 
-  |  Pro-log (https://www.protimroy.com/pro-log) 
- A blog solely for artificial intelligence(ai), machine learning(ml), deep learning(dl), and generative ai.
+  |  Pro-Log (https://www.protimroy.com/pro-log) 
+ Research notes on neural computation and machine learning.
 
- Engineering-log (https://www.protimroy.com/engineering-log) 
- a blog for engineering, design, and programming/software dev related content. 
+ Engineering-Log (https://www.protimroy.com/engineering-log) 
+ Notes on engineering, software systems, and design. 
 
   | Contact  
 
