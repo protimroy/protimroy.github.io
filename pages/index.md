@@ -1,7 +1,7 @@
 ---
 slug: /
 title: Protim Roy
-description: Welcome to the home page of Protim Roy. I am a computer scientist / software developer with a MSc. My projects and content are documented in my blogs. 
+description: I am an AI/ML engineer with an MSc in Computer Science. My interests include neural computation, attention, recurrent architectures, and learning dynamics. 
 allow_html: true
 template: page.html
 ---
@@ -16,7 +16,7 @@ template: page.html
   </tr>
   
   <tr>
-    <th>Research</th>
+    <th>Resources</th>
   </tr>
   <tr>
     <td><a href="/farout-llms/">Farout LLMs</a><br>A field guide to unconventional language-model architectures.</td>
@@ -32,7 +32,7 @@ template: page.html
     <!-- <th>November 2024</th> -->
   </tr>
   <tr>
-    <td> <a href=https://www.protimroy.com/pro-log>Pro-log</a> <br> A blog solely for artificial intelligence(ai), machine learning(ml), deep learning(dl), and generative ai.<br><br> <a href=https://www.protimroy.com/engineering-log>Engineering-log</a> <br> a blog for engineering, design, and programming/software dev related content.</td>
+    <td> <a href=https://www.protimroy.com/pro-log>Pro-Log</a> <br> Research notes on neural computation and machine learning.<br><br> <a href=https://www.protimroy.com/engineering-log>Engineering-Log</a> <br> Notes on engineering, software systems, and design.</td>
   </tr>
 
   <tr>
