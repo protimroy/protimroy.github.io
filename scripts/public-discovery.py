@@ -231,8 +231,7 @@ def run(out, cfg, token=""):
     rows.sort(key=lambda r:r["url"])
     catalog={"schema_version":1,"site":cfg["name"],"url":base,"author":author,"pages":rows}
     write(out/"research.json",json.dumps(catalog,ensure_ascii=False,indent=2)+"\n")
-    search_docs = [{**r, "text": file_for(out,r["url"],prefix).with_name("index.md").read_text(encoding="utf-8")} for r in rows]
-    write(out/"search-index.json",json.dumps({"schema_version":1,"site":cfg["name"],"pages":search_docs},ensure_ascii=False,separators=(",",":"))+"\n")
+    (out/"search-index.json").unlink(missing_ok=True)
     lines=["# "+cfg["name"],"","> "+cfg.get("description","Public website."),"","## Public pages"]
     for r in rows:
         lines.append("- ["+r["title"].replace("[","").replace("]","")+"]("+r["markdown"]+"): "+(r["description"] or "Public page") + " (canonical: "+r["url"]+")")

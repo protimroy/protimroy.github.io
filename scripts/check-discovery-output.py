@@ -21,7 +21,6 @@ cfg=json.loads(Path("publishing.json").read_text())
 origin=cfg["origin"].rstrip("/")
 prefix=cfg.get("prefix","").rstrip("/")
 catalog=json.loads((out/"research.json").read_text())
-search=json.loads((out/"search-index.json").read_text())
 rows=catalog["pages"]
 assert rows, "empty catalog"
 urls={r["url"] for r in rows}
@@ -29,7 +28,6 @@ assert len(urls)==len(rows)
 ns={"s":"http://www.sitemaps.org/schemas/sitemap/0.9"}
 sitemap={x.text for x in ET.parse(out/"sitemap.xml").findall(".//s:loc",ns)}
 assert sitemap==urls, (sitemap,urls)
-assert {r["url"] for r in search["pages"]}==urls
 for row in rows:
     url=row["url"]
     u=urlsplit(url)
@@ -40,14 +38,13 @@ for row in rows:
     assert md.is_file() and "Canonical URL: "+url in md.read_text(),url
     h=Head((folder/"index.html").read_text())
     assert h.canon==[url] and h.alternates==[row["markdown"]] and h.jsonld>=1,url
-assert all(r.get("text") for r in search["pages"])
+assert not (out/"search-index.json").exists()
 assert (out/"llms.txt").is_file()
 if cfg.get("full_text"): assert (out/"llms-full.txt").is_file()
 if not prefix:
     assert (out/"robots.txt").is_file()
     for item in cfg.get("extra_public_pages",[]): assert origin+item["path"] in urls
-    assert "noindex" in (out/"search/index.html").read_text()
-    assert (out/"search/search.mjs").is_file()
+    assert not (out/"search/index.html").exists()
 else:
     assert not (out/"robots.txt").exists()
 print("Public output checks passed:",len(rows),"pages")

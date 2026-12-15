@@ -28,9 +28,7 @@ class DiscoveryTest(unittest.TestCase):
                 d.run(root,cfg); d.run(root,cfg)
                 catalog=json.loads((root/"research.json").read_text())
                 self.assertEqual(len(catalog["pages"]),2)
-                search=json.loads((root/"search-index.json").read_text())
-                self.assertEqual(len(search["pages"]),2)
-                self.assertTrue(all("Measured value 42" in p["text"] for p in search["pages"]))
+                self.assertFalse((root/"search-index.json").exists())
                 self.assertTrue(all(r["url"].startswith(cfg["origin"]+prefix+"/") for r in catalog["pages"]))
                 self.assertFalse((root/"private/index.md").exists())
                 corpus=(root/"llms-full.txt").read_text()
@@ -57,7 +55,7 @@ class DiscoveryTest(unittest.TestCase):
             self.assertEqual(len(j["pages"]),3)
             self.assertIn("Recurrent mechanism",(p/"index.md").read_text())
             self.assertIn("https://example.org/paper",(p/"index.md").read_text())
-            self.assertIn("Recurrent mechanism",(root/"search-index.json").read_text())
+            self.assertFalse((root/"search-index.json").exists())
     def test_manual_mode(self):
         with tempfile.TemporaryDirectory() as t:
             root=Path(t); cfg=self.fixture(root); cfg["analytics"]="cloudflare-manual"
