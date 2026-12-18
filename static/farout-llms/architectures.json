@@ -1,8 +1,118 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-11",
+  "updated": "2026-12-18",
   "families": ["Recurrent", "State space", "Hybrid", "Diffusion", "Low-bit", "Memory", "Token compression", "Attention", "Graph"],
   "entries": [
+    {
+      "id": "fwem",
+      "name": "Fast Weight External Memory",
+      "date": "2026-12-16",
+      "status": "Include",
+      "families": [
+        "Memory",
+        "Hybrid"
+      ],
+      "scale": "Qwen3.5-4B",
+      "context": "8K recent tokens; 4K eviction chunks",
+      "generation": "Autoregressive",
+      "mixing": "Gated retrieval of continuous memory tokens",
+      "composition": "A learned writer and read gate connect a hybrid decoder to an external MLP.",
+      "state": "Bounded window and fixed-size fast weights per history.",
+      "availability": "Paper links code and weights",
+      "summary": "The decoder writes departing text into another network’s weights and asks for memory tokens when needed.",
+      "novelty": "Unlike gradient-based test-time training, a forward pass programs a separate store without optimizing the backbone online.",
+      "evidence": "Leads four of six controlled constant-memory comparisons on Qwen3.5-4B. Peak memory stays at 12.4 GB through 1M tokens on one B200.",
+      "limits": "Fixed storage does not guarantee recall. The main evidence concerns one adapted backbone and finite histories.",
+      "diagram": {
+        "steps": [
+          "Evict chunk",
+          "Program MLP",
+          "Gate read",
+          "Insert memory tokens"
+        ],
+        "accent": 1,
+        "caption": "Older text returns as query-specific vectors, not retrieved passages."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.27029"
+        }
+      ]
+    },
+    {
+      "id": "graph-looped-transformer",
+      "name": "Graph-Looped Transformer",
+      "date": "2026-12-15",
+      "status": "Watch",
+      "families": [
+        "Graph",
+        "Recurrent"
+      ],
+      "scale": "74M to 1.11B parameter budgets",
+      "context": "2,048 tokens",
+      "generation": "Autoregressive",
+      "mixing": "Causal attention at nodes; position-wise messages on edges",
+      "composition": "Every ordered pair of decoder blocks has a learned feed-forward edge, including self-links.",
+      "state": "Messages span cycles; edge count grows quadratically in node count. No KV saving assumed.",
+      "availability": "Research paper",
+      "summary": "Each block reads the latest messages from all blocks as it cycles through the graph.",
+      "novelty": "A repeated stack passes a single stream onward. Here later nodes can send distinct feedback to each earlier node on the next cycle.",
+      "evidence": "Validation loss falls by about 0.14–0.16 nats versus sequential models under the same parameter caps.",
+      "limits": "Only 30M unique FineWeb training tokens. Compute was unconstrained, so this tests data efficiency.",
+      "diagram": {
+        "steps": [
+          "Read messages",
+          "Run node",
+          "Update outgoing edges",
+          "Repeat cycle"
+        ],
+        "accent": 1,
+        "caption": "Forward edges act immediately; backward edges wait for the next cycle."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.23876"
+        }
+      ]
+    },
+    {
+      "id": "bidirectional-causal-attention",
+      "name": "Bidirectional Causal Attention",
+      "date": "2026-12-14",
+      "status": "Include",
+      "families": [
+        "Attention",
+        "Hybrid"
+      ],
+      "scale": "447M to 3.4B baseline ladder",
+      "context": "RULER evaluation through 128K",
+      "generation": "Autoregressive",
+      "mixing": "Segmental linear attention folded into attention scores",
+      "composition": "Global and sliding-window layers can both use the shared prefix scan to condition keys.",
+      "state": "Append-only cache grows with sequence length; a shared scan state avoids rewriting prior keys.",
+      "availability": "Research paper",
+      "summary": "An earlier key can reflect text observed between its position and the current query.",
+      "novelty": "Unlike frozen causal keys, the effective key evolves at read time without re-encoding the prefix or accessing unseen tokens.",
+      "evidence": "Full attention needs 15–26% more estimated training compute to match the global and local BCA variant’s loss.",
+      "limits": "The headline comparison also changes windowing and positional encoding. Counting only causal pairs narrows the advantage.",
+      "diagram": {
+        "steps": [
+          "Store key",
+          "Scan intervening text",
+          "Adjust score"
+        ],
+        "accent": 1,
+        "caption": "The same stored key presents different information to later queries."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.22625"
+        }
+      ]
+    },
     {
       "id": "sc-dllm",
       "name": "SC-dLLM / Into the Continuum",
