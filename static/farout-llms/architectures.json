@@ -1,8 +1,354 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-18",
+  "updated": "2026-12-25",
   "families": ["Recurrent", "State space", "Hybrid", "Diffusion", "Low-bit", "Memory", "Token compression", "Attention", "Graph"],
   "entries": [
+    {
+      "id": "polyphase-looped",
+      "name": "Polyphase Looped Language Models",
+      "date": "2026-12-23",
+      "status": "Include",
+      "families": [
+        "Recurrent"
+      ],
+      "scale": "140M–1.3B; up to 104B pretraining tokens",
+      "context": "2,048 pretraining; extended to 8,192",
+      "generation": "Autoregressive probability mixture",
+      "mixing": "Shared depth loop with parallel phase shifts",
+      "composition": "Four shared rounds lead to four sinusoidally displaced states. Each gets another round and a shared decoder.",
+      "state": "The branches hold distinct activations. Attention still needs token history.",
+      "availability": "Paper and author-linked code",
+      "summary": "A single recurrent trajectory branches near its endpoint. The model learns from the average next-token distribution.",
+      "novelty": "Parcae decodes one state. These branches explore a learned ellipse rather than taking more serial steps or averaging past iterations.",
+      "evidence": "At 370M and 52 layer applications per token, validation loss was 2.5676 versus 2.6186 for 11-round Parcae.",
+      "limits": "Only 370M had a second seed. Equal layer counts do not match vocabulary-head cost or peak memory.",
+      "diagram": {
+        "steps": [
+          "Shared loop",
+          "Shift four states",
+          "Refine in parallel",
+          "Average probabilities"
+        ],
+        "accent": 1,
+        "caption": "Each branch starts from the same endpoint but reads it from a different phase."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.39608"
+        },
+        {
+          "label": "Code",
+          "url": "https://github.com/ndrsn0208/Polyphase-Looped-Language-Models"
+        }
+      ]
+    },
+    {
+      "id": "marlin-recurrent-kv",
+      "name": "Marlin",
+      "date": "2026-12-23",
+      "status": "Watch",
+      "families": [
+        "Recurrent",
+        "Memory",
+        "Attention"
+      ],
+      "scale": "Four adapted looped LMs including Ouro-1.4B and Huginn-3.5B",
+      "context": "Short reasoning prompts; one to four slots in key tests",
+      "generation": "Latent intermediate steps before autoregressive output",
+      "mixing": "Soft vocabulary projection into dedicated prefix KV slots",
+      "composition": "A first phase maps hidden states back through the vocabulary head and input embeddings. Later passes attend to those virtual tokens.",
+      "state": "Slots add KV. Prefix placement requires prompt KV recomputation in phase two.",
+      "availability": "Research paper",
+      "summary": "The model records an intermediate answer where subsequent loops can retrieve it without emitting text.",
+      "novelty": "DiscoLoop updates states in place. Marlin combines a separate address with an embedding-compatible representation.",
+      "evidence": "After adaptation, unseen two-hop accuracy reached 95.5–99.6%. Raw states in the same slots scored zero.",
+      "limits": "Controlled compositions dominate. Single-phase GSM8K gained under one point; fixed slots limit longer computations.",
+      "diagram": {
+        "steps": [
+          "Infer bridge",
+          "Soft decode",
+          "Write prefix slots",
+          "Read next hop"
+        ],
+        "accent": 1,
+        "caption": "A hidden answer becomes an addressable token without external text."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.39723"
+        }
+      ]
+    },
+    {
+      "id": "flint-egam",
+      "name": "FLINT + EGAM",
+      "date": "2026-12-23",
+      "status": "Watch",
+      "families": [
+        "Recurrent",
+        "Memory"
+      ],
+      "scale": "122.54M; 1.007B FineWeb-Edu tokens",
+      "context": "1,024-token evaluation batches; 4,096-token timing tests",
+      "generation": "Autoregressive",
+      "mixing": "Diagonal carry, event-triggered reflections and associative lookup",
+      "composition": "FLINT applies Householder transformations at selected events. EGAM separately writes and reads binary-addressed slots.",
+      "state": "Fixed carry and slot bank; event scheduling depends on gate availability.",
+      "availability": "Paper and author-linked code",
+      "summary": "The model decides when to transform a running state independently of when to store an association.",
+      "novelty": "Unlike a per-token delta mixer, dense state transitions can skip quiet intervals while the recall path remains separate.",
+      "evidence": "Three-seed FineWeb-Edu perplexity was 29.355 versus 29.616 without FLINT at the same width.",
+      "limits": "The 1.2× block gain assumes known event masks. Full learned-gate execution took 402 ms versus 367 ms for Gated DeltaNet-2 at batch 16 and length 4,096.",
+      "diagram": {
+        "steps": [
+          "Carry state",
+          "Reflect at events",
+          "Combine slot read"
+        ],
+        "accent": 1,
+        "caption": "Transition work and associative storage follow different gates."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.38664"
+        }
+      ]
+    },
+    {
+      "id": "temporal-wave-intelligence",
+      "name": "Temporal Wave Intelligence",
+      "date": "2026-12-21",
+      "status": "Watch",
+      "families": [
+        "Recurrent",
+        "Attention",
+        "State space"
+      ],
+      "scale": "13M–350M",
+      "context": "512 training tokens; evaluated through 32,768",
+      "generation": "Autoregressive",
+      "mixing": "Damped complex recurrence and phase-aware causal attention",
+      "composition": "Each layer derives queries and keys from resonator magnitude and phase. The query sets its distance penalty.",
+      "state": "Fixed resonator state plus growing attention KV.",
+      "availability": "Research paper",
+      "summary": "A token’s oscillation history helps determine which earlier tokens match and how far back it looks.",
+      "novelty": "Unlike ALiBi or a resonator followed by ALiBi, the phase itself participates in matching and the distance slope depends on the query.",
+      "evidence": "At 125M, two-seed equal-time perplexity beat ALiBi by 2.3% at 512 and 0.7% at 8,192.",
+      "limits": "A training batch statistic includes future tokens, though evaluation omits it. ALiBi wins at 64× length under equal time.",
+      "diagram": {
+        "steps": [
+          "Damped oscillation",
+          "Read phase and magnitude",
+          "Set horizon",
+          "Attend"
+        ],
+        "accent": 1,
+        "caption": "Both similarity and distance sensitivity depend on the evolving state."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.34766"
+        }
+      ]
+    },
+    {
+      "id": "lintree",
+      "name": "LinTree",
+      "date": "2026-12-21",
+      "status": "Watch",
+      "families": [
+        "Token compression",
+        "Memory"
+      ],
+      "scale": "Frozen 7B, 14B and 27B models with adapters",
+      "context": "8K adaptation; retrieval probes to 128K",
+      "generation": "Autoregressive with a copy pointer",
+      "mixing": "Query-guided tree compression plus local copying",
+      "composition": "A shallow cut feeds a phase-aligned soft prefix to the frozen trunk. A local decoder can copy details outside that prefix.",
+      "state": "256 trunk prefix positions; local processing still depends on input length. Hybrid tests add raw spans.",
+      "availability": "Research paper",
+      "summary": "The backbone reads a fixed summary while exact copying has a separate route.",
+      "novelty": "Unlike a soft-prefix-only compressor, the same input supplies a separate local output memory and aligned trunk positions.",
+      "evidence": "On Qwen3-14B at 128K, distractor needle token F1 was 35% with LinTree alone and 100% with the hybrid raw-span path.",
+      "limits": "Only 20 examples per row. The hybrid result cannot be attributed to tree compression alone.",
+      "diagram": {
+        "steps": [
+          "Compress tree",
+          "Align prefix",
+          "Frozen trunk",
+          "Mix copy logits"
+        ],
+        "accent": 1,
+        "caption": "A separate local memory can recover details the short prefix loses."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.34279"
+        }
+      ]
+    },
+    {
+      "id": "halo-diffusion",
+      "name": "HALO",
+      "date": "2026-12-20",
+      "status": "Include",
+      "families": [
+        "Diffusion",
+        "Hybrid",
+        "Memory"
+      ],
+      "scale": "Adapted Qwen3.5-9B",
+      "context": "32-token blocks; prefix cache profiled through 256K",
+      "generation": "Blockwise masked diffusion",
+      "mixing": "Decomposed forward and backward Gated DeltaNet with separate draft memory",
+      "composition": "24 recurrent layers and eight attention layers. Directional reads share one local error update; aligned draft states carry previous guesses.",
+      "state": "Fixed recurrent prefix state plus block-local drafts and growing KV in eight layers.",
+      "availability": "Research paper",
+      "summary": "Each denoising pass consults provisional predictions without treating them as observed input.",
+      "novelty": "Clover mixes prefix reads and block tokens in softmax. HALO separates the two directional contexts from the local delta and keeps drafts off the masked stream.",
+      "evidence": "Against in-place draft mixing at matched training budget, AIME 2025 rose from 56.67 to 62.67 and HumanEval from 95.12 to 96.34.",
+      "limits": "One dense backbone; fixed blocks and irreversible commitments. Task scores do not establish distributional equivalence to AR.",
+      "diagram": {
+        "steps": [
+          "Masked block",
+          "Read both directions",
+          "Consult draft memory",
+          "Commit"
+        ],
+        "accent": 1,
+        "caption": "The same local mask error enters once, while drafts remain separate."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.33231"
+        }
+      ]
+    },
+    {
+      "id": "manta-compression",
+      "name": "MANTA",
+      "date": "2026-12-19",
+      "status": "Watch",
+      "families": [
+        "Token compression",
+        "Memory"
+      ],
+      "scale": "Llama-3.2-1B main; transfer tests through 8B",
+      "context": "512 tokens per chunk compressed to 1–32 latent positions",
+      "generation": "Frozen autoregressive reader",
+      "mixing": "Nested soft tokens and a tolerance-conditioned allocator",
+      "composition": "An adapted encoder creates an ordered prefix for each chunk. An allocator estimates how many positions are needed to limit excess loss.",
+      "state": "Cache grows with selected prefix lengths; encoding still processes the original text.",
+      "availability": "Research paper",
+      "summary": "Different chunks can consume different amounts of memory before the question is known.",
+      "novelty": "Activation Beacon uses externally set ratios; COMI needs a question. MANTA learns reusable nested prefixes whose length depends on predicted loss.",
+      "evidence": "Reported relative token-F1 gains over the strongest compression-matched comparator were 9.3% in domain and 5.4% out of domain.",
+      "limits": "QA-focused evidence. Matching compression does not equalize encoding cost or guarantee a loss bound on unfamiliar inputs.",
+      "diagram": {
+        "steps": [
+          "Encode chunk",
+          "Estimate loss budget",
+          "Keep prefix",
+          "Reuse for queries"
+        ],
+        "accent": 1,
+        "caption": "A tighter tolerance can retain more of the same representation."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.32455"
+        }
+      ]
+    },
+    {
+      "id": "diffar",
+      "name": "DiffAR",
+      "date": "2026-12-18",
+      "status": "Include",
+      "families": [
+        "Diffusion",
+        "Hybrid"
+      ],
+      "scale": "1B and 16B",
+      "context": "128-token blocks in the 1B timing test; 64 at 16B",
+      "generation": "Sequential autoregressive emission within masked blocks",
+      "mixing": "Bidirectional block encoder and causal decoder",
+      "composition": "Training pairs a clean and masked encoder stream with next-token decoding. The encoder can refresh once per block or once per token.",
+      "state": "Clean-block encoder KV and causal intra-block decoder KV; not constant memory.",
+      "availability": "Paper and author-linked code",
+      "summary": "Expensive representation building runs in parallel while each emitted token conditions on its predecessors.",
+      "novelty": "E2D2 denoises with a bidirectional decoder. DiffAR moves bidirectionality into the encoder and caches sequential decoder states.",
+      "evidence": "At 1B and batch one, 81.78 versus 41.51 tokens/s with a six-task mean of 51.74 versus 51.79.",
+      "limits": "Roughly twice the AR training compute per step, one run per scale and a four-token prompt for the headline timing.",
+      "diagram": {
+        "steps": [
+          "Mask block",
+          "Encode in parallel",
+          "Decode causally",
+          "Refresh"
+        ],
+        "accent": 1,
+        "caption": "The encoder can wait for the next block while the decoder updates every token."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.30417"
+        },
+        {
+          "label": "Code",
+          "url": "https://github.com/BellXP/DiffAR"
+        }
+      ]
+    },
+    {
+      "id": "native-sparse-deltanet",
+      "name": "Native Sparse DeltaNet",
+      "date": "2026-12-18",
+      "status": "Include",
+      "families": [
+        "Recurrent",
+        "Memory"
+      ],
+      "scale": "130M, 400M and 1.3B",
+      "context": "4K training; six RULER tasks through 64K and single needles through 10M",
+      "generation": "Autoregressive",
+      "mixing": "Page-routed delta updates with residual gating",
+      "composition": "Selected 4 KiB pages share a learned direction within each page. Session writes use an overlay on read-only pretrained memory.",
+      "state": "A fixed page budget bounds state. Physical session pages are allocated on write.",
+      "availability": "Paper and author-linked code",
+      "summary": "The recurrent model can update session associations without overwriting the trained store.",
+      "novelty": "Sparse Delta Memory addresses rows. NSD factors the write across pages and within-page coordinates and isolates session changes.",
+      "evidence": "At 1.3B, teacher-forced 64K RULER answer-token accuracy was 53.0% versus 20.9% for KDA plus full GQA, but 55.7% versus 94.9% at 4K.",
+      "limits": "Constant GPU allocation does not imply reliable recall. Diverse-essay needle accuracy fell from 45.3% at 128K to 14.1% at 10M.",
+      "diagram": {
+        "steps": [
+          "Route pages",
+          "Read base and overlay",
+          "Gate residual",
+          "Write overlay"
+        ],
+        "accent": 1,
+        "caption": "Only session memory absorbs prediction errors."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.30355"
+        },
+        {
+          "label": "Code",
+          "url": "https://github.com/ymxyll/NativeSparseDeltaNet"
+        }
+      ]
+    },
     {
       "id": "fwem",
       "name": "Fast Weight External Memory",
