@@ -1,8 +1,304 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-25",
+  "updated": "2027-01-01",
   "families": ["Recurrent", "State space", "Hybrid", "Diffusion", "Low-bit", "Memory", "Token compression", "Attention", "Graph"],
   "entries": [
+    {
+      "id": "bpebyte",
+      "name": "BPEByte",
+      "date": "2026-12-31",
+      "status": "Watch",
+      "families": [
+        "Token compression"
+      ],
+      "scale": "1.32B total; 283B training bytes",
+      "context": "8,192 bytes",
+      "generation": "Byte autoregression",
+      "mixing": "Local sliding attention and global attention over completed patches",
+      "composition": "OnlineBPE follows a dictionary trie. The first byte that fails to extend a match closes the current patch and seeds the next search.",
+      "state": "Small parser state and bounded local windows; global KV grows with patch count.",
+      "availability": "Research paper",
+      "summary": "A subword vocabulary decides when the global model runs but never supplies its input or prediction IDs.",
+      "novelty": "BLT uses a neural entropy model and H-Net learns boundaries. Here a causal dictionary lookup selects byte states for the global stream.",
+      "evidence": "The paper reports 98.5% mean retrieval and the smallest average degradation under input perturbations.",
+      "limits": "One main run per model. On 32 uninterrupted random letters, retrieval fell to 56.8% versus 96.2% for the subword Transformer.",
+      "diagram": {
+        "steps": [
+          "Read bytes",
+          "Detect trie miss",
+          "Mix patches",
+          "Predict byte"
+        ],
+        "accent": 1,
+        "caption": "The parser schedules global computation without turning text into subword IDs."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.49633"
+        }
+      ]
+    },
+    {
+      "id": "duplexloop",
+      "name": "DuplexLoop",
+      "date": "2026-12-30",
+      "status": "Watch",
+      "families": [
+        "Recurrent",
+        "Hybrid"
+      ],
+      "scale": "Ouro 1.4B and 2.6B; 35,000 dialogues",
+      "context": "One-second audio chunks",
+      "generation": "Streaming speech with autoregressive replies",
+      "mixing": "Deep audio KV reused by a shallower speaking path",
+      "composition": "Four passes process listening and the first reply token. A learned adapter folds subsequent generation to one or two passes. Replay rebuilds deep history at chunk boundaries.",
+      "state": "Two synchronized caches grow with dialogue history; replay has a cost.",
+      "availability": "Research paper",
+      "summary": "The model spends recurrent depth while listening and restores deep context after speaking quickly.",
+      "novelty": "Unlike LoopSLM’s repeated passes in both directions, shallow replies read deep listening states and are later replayed at full depth.",
+      "evidence": "Two speaking passes roughly doubled token speed while staying within 0.4 percentage points of four-pass in-domain reasoning accuracy.",
+      "limits": "One model family and fixed chunks. Per-token speed excludes the delay from waiting for an audio boundary.",
+      "diagram": {
+        "steps": [
+          "Listen deeply",
+          "Read deep KV",
+          "Speak shallowly",
+          "Replay history"
+        ],
+        "accent": 1,
+        "caption": "A fast reply becomes full-depth history for the next turn."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.48807"
+        }
+      ]
+    },
+    {
+      "id": "adawrite",
+      "name": "AdaWrite",
+      "date": "2026-12-30",
+      "status": "Watch",
+      "families": [
+        "Memory",
+        "Recurrent"
+      ],
+      "scale": "Frozen 1B LaCT and TTT-E2E backbones",
+      "context": "LaCT trained at 65,536 tokens; prefill probes through 128K",
+      "generation": "Adaptive prefill before autoregressive output",
+      "mixing": "Per-chunk routing of fast-weight writes",
+      "composition": "Intermediate readouts and an exit router select how far an updating chunk travels. Deeper fast weights remain unchanged.",
+      "state": "Retains native fast states; skipped local attention layers can need substitute KV.",
+      "availability": "Research paper",
+      "summary": "Each chunk can update shallow memories without displacing deeper ones.",
+      "novelty": "LayerSkip varies prediction depth. AdaWrite also determines which persistent TTT layers receive a write.",
+      "evidence": "Across six S-NIAH-1 lengths, accuracy was 81.0% versus 73.2% full-depth. Replaying the writes at full compute retained 80.7%.",
+      "limits": "Prefill was 2.24× faster on repetitive filler but only 1.02–1.06× on LongBench and PG-19. Shorter retrieval inputs can lose accuracy.",
+      "diagram": {
+        "steps": [
+          "Read chunk",
+          "Choose exit",
+          "Update active layers",
+          "Preserve deeper state"
+        ],
+        "accent": 1,
+        "caption": "The exit decision also chooses where memory changes."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.48634"
+        }
+      ]
+    },
+    {
+      "id": "decodlm",
+      "name": "DecoDLM",
+      "date": "2026-12-30",
+      "status": "Watch",
+      "families": [
+        "Diffusion"
+      ],
+      "scale": "113.3M",
+      "context": "128-token LM1B sequences",
+      "generation": "Continuous diffusion",
+      "mixing": "Bidirectional denoising with two embedding spaces",
+      "composition": "A 16-dimensional table defines the noisy channel. A 768-dimensional table classifies contextual representations. The model feeds expectations from both tables into the next step.",
+      "state": "Per-position continuous state and two self-conditioning vectors; the sequence is revisited.",
+      "availability": "Research paper",
+      "summary": "Noise geometry and token classification no longer compete for a single representation.",
+      "novelty": "Unlike LangFlow’s shared embedding feedback, DecoDLM returns two representations and keeps auxiliary classification gradients out of the channel table.",
+      "evidence": "LM1B variational perplexity bound of 37.34 versus 44.2 for LangFlow.",
+      "limits": "One seed, one short-context dataset. The altered noise schedule is not isolated from the two-table design.",
+      "diagram": {
+        "steps": [
+          "Noise channel",
+          "Predict tokens",
+          "Read both tables",
+          "Denoise again"
+        ],
+        "accent": 1,
+        "caption": "One probability distribution supplies two different views to the next step."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.47820"
+        }
+      ]
+    },
+    {
+      "id": "block-fbt",
+      "name": "Block Recurrent Full-Bandwidth Transformer",
+      "date": "2026-12-30",
+      "status": "Include",
+      "families": [
+        "Recurrent",
+        "Attention"
+      ],
+      "scale": "196M and 897M",
+      "context": "2,048-token pretraining",
+      "generation": "Autoregressive with block-parallel draft verification",
+      "mixing": "Cross-attention to final states of completed blocks",
+      "composition": "One layer reads earlier top-layer latents. Training samples block boundaries; accepted drafts determine them at inference.",
+      "state": "Past latent KV grows with history alongside standard causal KV.",
+      "availability": "Research paper",
+      "summary": "The model delays latent feedback until the next block, so a whole candidate block can be checked together.",
+      "novelty": "Standard FBT needs the preceding token’s final state. Block FBT removes this dependency within each block and retrieves all earlier blocks instead.",
+      "evidence": "With four drafts at 897M, decoding was 1.6–2.9× faster than serial execution with an average 1.9-point accuracy loss.",
+      "limits": "The drafter changes boundaries and therefore the model distribution. Tests focus on math after fine-tuning.",
+      "diagram": {
+        "steps": [
+          "Complete block",
+          "Cache final states",
+          "Read prior blocks",
+          "Verify drafts"
+        ],
+        "accent": 1,
+        "caption": "Positions in one block see the same pool of previous final states."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.47666"
+        }
+      ]
+    },
+    {
+      "id": "orbit-ssm",
+      "name": "Orbit-O / Orbit-T",
+      "date": "2026-12-29",
+      "status": "Watch",
+      "families": [
+        "State space",
+        "Recurrent"
+      ],
+      "scale": "250M and 500M LMs; 10B and 20B training tokens",
+      "context": "2,048-token LM training",
+      "generation": "Autoregressive",
+      "mixing": "Orthogonal transitions with optional triangular coupling",
+      "composition": "Orbit-O rotates state blocks; Orbit-T couples two levels through an input-dependent map. The LM variant adds block-specific decay, gates and multi-input multi-output projections.",
+      "state": "Fixed-size recurrent state. Coupled updates require chunking to limit numerical growth.",
+      "availability": "Paper and author-linked code",
+      "summary": "The model can represent changes whose order matters and track quantities in different frames of reference.",
+      "novelty": "Mamba-3 uses commuting planar rotations. Orbit allows larger noncommuting blocks or a directed link between two rotation levels.",
+      "evidence": "Only Orbit-T passed world-frame tracking in all five seeds. At 500M the best LM beat Mamba-3 MIMO by 0.0018 nats.",
+      "limits": "The best LM used commuting blocks, not the distinctive coupling. One seed per LM configuration.",
+      "diagram": {
+        "steps": [
+          "Rotate state",
+          "Couple levels",
+          "Read state"
+        ],
+        "accent": 1,
+        "caption": "A second level can integrate information from the rotating first level."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.47027"
+        },
+        {
+          "label": "Code",
+          "url": "https://github.com/d-rochau/OrbitSSM"
+        }
+      ]
+    },
+    {
+      "id": "gradient-memory",
+      "name": "Gradient Memory / MoRS",
+      "date": "2026-12-28",
+      "status": "Include",
+      "families": [
+        "Memory"
+      ],
+      "scale": "Qwen3 0.6B–8B and GPT-2 Large",
+      "context": "20M-token news store in the main comparison; not a context extension",
+      "generation": "Autoregressive with optional online prediction mixing",
+      "mixing": "Nearest-neighbor activation corrections",
+      "composition": "Offline backpropagation pairs layer inputs with loss gradients. Retrieved corrections modify intermediate activations. MoRS combines base, passage and memory predictions.",
+      "state": "Store scales with indexed tokens and tapped layers. No per-query backpropagation or persistent weight edits.",
+      "availability": "Research paper",
+      "summary": "The model retrieves how another prediction should have changed, not just the token that followed.",
+      "novelty": "kNN-LM mixes output probabilities. This method writes corrections inside the model so later layers can transform them.",
+      "evidence": "On 181 news windows without shared 13-grams, Qwen3-1.7B NLL fell from 2.302 with base plus passages to 2.264 with gradient memory added. Five-layer memory alone scored 2.318.",
+      "limits": "Search and passage scoring recur per query. The loss guarantee assumes observed targets, not unconstrained generation.",
+      "diagram": {
+        "steps": [
+          "Index gradients",
+          "Match activations",
+          "Correct hidden state",
+          "Continue decoding"
+        ],
+        "accent": 1,
+        "caption": "Stored errors can alter processing before the output layer."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.44519"
+        }
+      ]
+    },
+    {
+      "id": "relay-lm",
+      "name": "Retrieval Layers / ReLay-LM",
+      "date": "2026-12-28",
+      "status": "Include",
+      "families": [
+        "Attention",
+        "Memory"
+      ],
+      "scale": "Qwen3-4B with a 0.6B document encoder",
+      "context": "External retrieval tested to 32M tokens, not a dense context window",
+      "generation": "Autoregressive",
+      "mixing": "Token-level sparse cross-attention to external KV",
+      "composition": "After self-attention layer 35, four query heads select top-64 entries from one KV bank. The document encoder, retrieval layer and LM train together.",
+      "state": "Bank storage grows with corpus size; exact search scores every slot. Retrieved passages need no prompt KV.",
+      "availability": "Research paper",
+      "summary": "Each generated token can seek different evidence without inserting documents into the prompt.",
+      "novelty": "Unlike RETRO’s fixed passage retriever or MSA’s pooled bank with text reinsertion, this layer learns direct token-level retrieval without passage prefill.",
+      "evidence": "After reinforcement learning, three-task multi-hop QA averaged 70.49% versus 63.41% for RAG@20. With a prebuilt bank, time to first token improved by a factor of 3.29.",
+      "limits": "Before reinforcement learning it trailed 44.70% to 54.04%. Decoding throughput fell 8.8%; bank construction is separate.",
+      "diagram": {
+        "steps": [
+          "Encode documents",
+          "Select token KV",
+          "Read evidence",
+          "Generate"
+        ],
+        "accent": 1,
+        "caption": "The next generated token can issue a new retrieval query."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.44477"
+        }
+      ]
+    },
     {
       "id": "polyphase-looped",
       "name": "Polyphase Looped Language Models",
@@ -56,18 +352,18 @@
       "scale": "Four adapted looped LMs including Ouro-1.4B and Huginn-3.5B",
       "context": "Short reasoning prompts; one to four slots in key tests",
       "generation": "Latent intermediate steps before autoregressive output",
-      "mixing": "Soft vocabulary projection into dedicated prefix KV slots",
+      "mixing": "Vocabulary projection into dedicated virtual KV slots",
       "composition": "A first phase maps hidden states back through the vocabulary head and input embeddings. Later passes attend to those virtual tokens.",
       "state": "Slots add KV. Prefix placement requires prompt KV recomputation in phase two.",
-      "availability": "Research paper",
+      "availability": "Paper and author-linked code",
       "summary": "The model records an intermediate answer where subsequent loops can retrieve it without emitting text.",
       "novelty": "DiscoLoop updates states in place. Marlin combines a separate address with an embedding-compatible representation.",
-      "evidence": "After adaptation, unseen two-hop accuracy reached 95.5–99.6%. Raw states in the same slots scored zero.",
-      "limits": "Controlled compositions dominate. Single-phase GSM8K gained under one point; fixed slots limit longer computations.",
+      "evidence": "After adaptation, unseen two-hop accuracy reached 95.5–99.6%. Raw states in the same slots scored zero. December 26 revision: 99.2% strict accuracy with detached argmax versus 98.8% with soft projection on 243 labeled Ouro-1.4B examples.",
+      "limits": "Controlled compositions dominate. Single-phase GSM8K gained under one point; fixed slots limit longer computations. Soft mixing was not necessary with bridge supervision. At 2,048 tokens the KV-reusing suffix was 1.66–1.67× faster than prefix placement.",
       "diagram": {
         "steps": [
           "Infer bridge",
-          "Soft decode",
+          "Project to vocabulary",
           "Write prefix slots",
           "Read next hop"
         ],
@@ -78,6 +374,14 @@
         {
           "label": "Paper",
           "url": "https://arxiv.org/abs/2612.39723"
+        },
+        {
+          "label": "Code",
+          "url": "https://github.com/simeronAI/marlin"
+        },
+        {
+          "label": "December 26 revision",
+          "url": "https://arxiv.org/abs/2612.39723v2"
         }
       ]
     },
@@ -127,17 +431,17 @@
         "Attention",
         "State space"
       ],
-      "scale": "13M–350M",
+      "scale": "13M–350M original; 1B extension",
       "context": "512 training tokens; evaluated through 32,768",
       "generation": "Autoregressive",
       "mixing": "Damped complex recurrence and phase-aware causal attention",
-      "composition": "Each layer derives queries and keys from resonator magnitude and phase. The query sets its distance penalty.",
+      "composition": "Each layer derives queries and keys from resonator magnitude and phase. The query sets its distance penalty. In v2, some channels write in proportion to forgetting and content-score sharpness varies with length.",
       "state": "Fixed resonator state plus growing attention KV.",
       "availability": "Research paper",
       "summary": "A token’s oscillation history helps determine which earlier tokens match and how far back it looks.",
       "novelty": "Unlike ALiBi or a resonator followed by ALiBi, the phase itself participates in matching and the distance slope depends on the query.",
-      "evidence": "At 125M, two-seed equal-time perplexity beat ALiBi by 2.3% at 512 and 0.7% at 8,192.",
-      "limits": "A training batch statistic includes future tokens, though evaluation omits it. ALiBi wins at 64× length under equal time.",
+      "evidence": "At 125M, two-seed equal-time perplexity beat ALiBi by 2.3% at 512 and 0.7% at 8,192. The December 27 extension at 1B beat ALiBi by 0.7–1.3% at 4K and 8K but tied at 16K.",
+      "limits": "A training batch statistic includes future tokens, though evaluation omits it. ALiBi wins at 64× length under equal time. Only one run per 1B model; the extension failed passkey retrieval beyond training length despite lower perplexity.",
       "diagram": {
         "steps": [
           "Damped oscillation",
@@ -152,6 +456,10 @@
         {
           "label": "Paper",
           "url": "https://arxiv.org/abs/2612.34766"
+        },
+        {
+          "label": "December 27 revision",
+          "url": "https://arxiv.org/abs/2612.34766v2"
         }
       ]
     },
@@ -1278,17 +1586,44 @@
       ]
     },
     {
-      "id": "temporal-residual", "name": "Temporal Residual", "date": "2026-11-23", "status": "Include", "families": ["Recurrent", "Memory"],
-      "scale": "4.2B backbone", "context": "Not a context extension", "generation": "Autoregressive", "mixing": "Original backbone plus a cross-token residual",
-      "composition": "Each attention or FFN sublayer can read and write one carried residual stream.",
+      "id": "temporal-residual",
+      "name": "Temporal Residual",
+      "date": "2026-11-23",
+      "status": "Include",
+      "families": [
+        "Recurrent",
+        "Memory"
+      ],
+      "scale": "4.2B backbone",
+      "context": "128K generation budget in revised math evaluation; not a context extension",
+      "generation": "Autoregressive",
+      "mixing": "Original backbone plus a cross-token residual",
+      "composition": "Each attention or FFN sublayer can read and write one carried residual stream. TR-Proj adds a dense projection of the carry initialized to the identity.",
       "state": "One fixed-width carried vector in addition to the base model’s cache and recurrent states.",
       "availability": "Research paper",
       "summary": "Adds a second residual stream that survives from one token to the next. The retrofit starts as the original model and learns how strongly each sublayer should read or write the carried state.",
       "novelty": "Unlike Recycler or temporal middle-layer recurrence, feedback is not injected into the original residual alone. Unlike Latent Lattice, a shared carry passes through the network rather than maintaining independent per-layer time states.",
-      "evidence": "Adds 2,752 parameters to Qwen3.5-4B-Base. After 5B adaptation tokens, AIME 2024/2025 improve by 7/13 points over the same-data baseline; the math advantage persists at matched compute.",
-      "limits": "One base model; the broader suite’s advantage does not survive compute matching. Parallel training approximates the sequential carry, and lower training-mode loss did not reliably predict decoding accuracy.",
-      "diagram": {"steps": ["Token t", "Shared carry", "Token t + 1"], "accent": 1, "caption": "Sublayers read and write the carry before it moves to the next token."},
-      "sources": [{"label": "Paper", "url": "https://arxiv.org/abs/2611.29843"}]
+      "evidence": "Adds 2,752 parameters to Qwen3.5-4B-Base. After 5B adaptation tokens, AIME 2024/2025 improve by 7/13 points over the same-data baseline; the math advantage persists at matched compute. December 25 revision: at matched post-training tokens, pooled AIME 2024–26 accuracy was 65.1% for baseline, 74.9% for scalar TR and 76.2% for TR-Proj. Scalar TR with a prompt hint resolved 50.7% versus 41.9% of 375 held-out SWE-bench Verified thinking-agent instances.",
+      "limits": "One base model; the broader suite’s advantage does not survive compute matching. Parallel training approximates the sequential carry, and lower training-mode loss did not reliably predict decoding accuracy. Revised headline figures match tokens, not compute; the non-thinking agent comparison reverses.",
+      "diagram": {
+        "steps": [
+          "Token t",
+          "Shared carry",
+          "Token t + 1"
+        ],
+        "accent": 1,
+        "caption": "Sublayers read and write the carry before it moves to the next token."
+      },
+      "sources": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2611.29843"
+        },
+        {
+          "label": "December 25 revision",
+          "url": "https://arxiv.org/abs/2611.29843v2"
+        }
+      ]
     },
     {
       "id": "limetree", "name": "LimeTree", "date": "2026-11-23", "status": "Watch", "families": ["Graph", "Token compression", "Memory"],
